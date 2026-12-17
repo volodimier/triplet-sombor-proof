@@ -23,8 +23,11 @@ Clean source build (Lean, warnings treated as errors)
   OK  Triplet.TailIso
   OK  Triplet.Results
   OK  Triplet.Models
+  OK  Triplet.Monotonicity
+  OK  Triplet.Spanning
+  OK  Triplet.Corollary
   OK  Triplet
-Compiled all 24 project modules.
+Compiled all 27 project modules.
 
 Statements and axiom dependencies
 def TSO.tripletIndex : {V : Type} → [Fintype V] → SimpleGraph V → ℝ :=
@@ -79,6 +82,24 @@ TSO.conjecture3_fixed {V : Type} [Fintype V] (G : SimpleGraph V) (ht : G.IsTree)
   TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ≤ TSO.tripletIndex G ∧
     (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ↔
       Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.connected_fixed {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ↔
+      Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.connected_fixed_strict {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) (hnt : ¬G.IsTree) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) < TSO.tripletIndex G
+TSO.connected_fixed_value {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) :
+  TSO.treeMin (Fintype.card V) d ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.treeMin (Fintype.card V) d ↔ Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.spanning_star {V : Type} (G : SimpleGraph V) [Fintype V] (hc : G.Connected) (r : V) :
+  ∃ T ≤ G, T.IsTree ∧ ∀ (x : V), T.Adj r x ↔ G.Adj r x
+TSO.spanning_maxDegree {V : Type} (G : SimpleGraph V) [Fintype V] (hc : G.Connected) :
+  ∃ T ≤ G, T.IsTree ∧ T.maxDegree = G.maxDegree
+TSO.tripletIndex_lt_of_lt {V : Type} [Fintype V] (H G : SimpleGraph V) (hc : G.Connected) (hn : 3 ≤ Fintype.card V)
+  (hlt : H < G) : TSO.tripletIndex H < TSO.tripletIndex G
 TSO.models1 (n : ℕ) (hn : 5 ≤ n) :
   ((TSO.Witness.tail n hn).Connected ∧ TSO.OneCycle (TSO.Witness.tail n hn)) ∧
     ((SimpleGraph.cycleGraph n).Connected ∧ TSO.OneCycle (SimpleGraph.cycleGraph n)) ∧
@@ -96,6 +117,12 @@ TSO.model3 (n d : ℕ) (hd : 3 ≤ d) (hu : d + 3 ≤ n) :
 'TSO.conjecture2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.conjecture3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.conjecture3_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.spanning_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.spanning_maxDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.tripletIndex_lt_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.models1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.model2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.model3' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -111,14 +138,34 @@ TSO.model3 (n d : ℕ) (hd : 3 ≤ d) (hu : d + 3 ≤ n) :
 'TSO.tree_nonpath' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.tree_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checked 18 axiom lists. Only the allowed standard axioms occur.
+Checked 24 axiom lists. Only the allowed standard axioms occur.
+
+Independent restatement of the claims
+'StatementCheck.index_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.pendant_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.star_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.spider_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.edgeCount_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.balanced_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.spider_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.oneCycle_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.conjecture_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.conjecture_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.conjecture_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.conjecture_three_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StatementCheck.connected_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checked 13 axiom lists. Only the allowed standard axioms occur.
 
 Second kernel pass
-Project modules: 24. Distinct declarations: 642.
+Project modules: 27. Distinct declarations: 659.
 Replaying declarations in a fresh dependency environment...
   OK  TSO.conjecture1
   OK  TSO.conjecture2
   OK  TSO.conjecture3
   OK  TSO.conjecture3_fixed
+  OK  TSO.connected_fixed
+  OK  TSO.connected_fixed_strict
+  OK  TSO.connected_fixed_value
 Kernel replay passed.
 VERIFICATION PASSED

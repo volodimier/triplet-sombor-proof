@@ -1,1 +1,1 @@
-import Triplet.Models
+import Triplet.Corollary

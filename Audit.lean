@@ -14,6 +14,12 @@ import Triplet
 #check TSO.conjecture2
 #check TSO.conjecture3
 #check TSO.conjecture3_fixed
+#check TSO.connected_fixed
+#check TSO.connected_fixed_strict
+#check TSO.connected_fixed_value
+#check TSO.spanning_star
+#check TSO.spanning_maxDegree
+#check TSO.tripletIndex_lt_of_lt
 #check TSO.models1
 #check TSO.model2
 #check TSO.model3
@@ -22,6 +28,12 @@ import Triplet
 #print axioms TSO.conjecture2
 #print axioms TSO.conjecture3
 #print axioms TSO.conjecture3_fixed
+#print axioms TSO.connected_fixed
+#print axioms TSO.connected_fixed_strict
+#print axioms TSO.connected_fixed_value
+#print axioms TSO.spanning_star
+#print axioms TSO.spanning_maxDegree
+#print axioms TSO.tripletIndex_lt_of_lt
 #print axioms TSO.models1
 #print axioms TSO.model2
 #print axioms TSO.model3

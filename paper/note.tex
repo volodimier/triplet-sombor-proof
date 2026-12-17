@@ -1,0 +1,193 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=612bp,paperheight=792bp,left=48bp,right=48bp,top=20bp,bottom=20bp]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{HTML}{142E40}
+\definecolor{sea}{HTML}{006964}
+\definecolor{muted}{HTML}{405A69}
+% Unicode mappings for the extensible delimiters and large operators.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{radicalBig}{221A}
+\pdfglyphtounicode{summationtext}{2211}
+\pdfglyphtounicode{summationdisplay}{2211}
+\pdfglyphtounicode{bracelefttp}{23A7}
+\pdfglyphtounicode{braceleftmid}{23A8}
+\pdfglyphtounicode{braceleftbt}{23A9}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.3bp}
+\newcommand{\heading}[1]{\par{\sffamily\bfseries\color{sea}#1}\enspace}
+\newcommand{\Sg}{\operatorname{TSO}}
+\newcommand{\bn}[1]{\tbinom{#1}{2}}
+\newcommand{\fin}{\hfill{\color{sea}$\blacksquare$}}
+\newcommand{\beginpage}[2]{
+\fontsize{#1bp}{#2bp}\selectfont
+\setlength{\abovedisplayskip}{5bp}
+\setlength{\belowdisplayskip}{5bp}
+\setlength{\abovedisplayshortskip}{3bp}
+\setlength{\belowdisplayshortskip}{4bp}
+\setlength{\jot}{4bp}
+}
+\begin{document}
+\raggedbottom
+\color{ink}
+\beginpage{12.2}{16.6}
+Imagine six dots joined by six lines. Every dot can reach every other one, and there is exactly one cycle. Which arrangement gets the lowest score? Which comes second? Which gets the highest?
+\heading{The scoring rule.} Write the number of lines touching each dot next to it. This is its \emph{degree}. Pick any three dots that stay connected when the other dots disappear. If their original degrees are $a,b,c$, add $\sqrt{a^2+b^2+c^2}$ to the score. Count each group once, even if it is a triangle. The sum is the \emph{triplet Sombor index}, or $\Sg$.
+\newpage
+\beginpage{12}{16.1}
+\heading{Why the triangle helps.} In the ring there are six connected groups of three, all with degrees $(2,2,2)$. In the triangle with a tail there are only five. Four have degrees $(3,2,2)$ and the last has $(2,2,1)$. Losing one group more than offsets the higher degree at the junction.
+\[
+  4\sqrt{17}+3 \;<\; 6\sqrt{12}.
+\]
+\heading{The general result.} These shapes keep their ranks for \emph{every} $n\ge5$ (pages 2--4). Page 5 finds the minimum for trees other than a path. Page 6 finds the maximum for connected triangle-free graphs. Page 7 extends the tree bound to connected graphs of fixed maximum degree.
+\par All graphs here are finite, undirected and simple. Edges join distinct vertices, and no pair has more than one edge. Uniqueness always allows relabelling the vertices.
+\newpage
+\beginpage{11.4}{14.85}
+\heading{Claim.} Among connected graphs with $n\ge5$ vertices and exactly one cycle, the unique maximizer is a star with an extra edge between two leaves.
+\heading{The target.} Removing a cycle edge leaves a tree, so the graph has $n$ edges. If a hub has degree $n-1$, the one remaining edge forces the claimed shape. Every connected triple consists of the hub and a pair of its neighbours. There are $M=\bn{n-1}$ such triples, each of weight at least $S=\sqrt{(n-1)^2+2}$, so the score is at least $MS$.
+\heading{Bound the competition.} Otherwise the degrees satisfy $n-2\ge d_1\ge\cdots\ge d_n\ge1$ and sum to $2n$. Let $k=3$ for a triangle and $k=4$ for a longer cycle. The cycle ensures $d_k\ge2$. The number of connected triples is
+\[
+  W=\sum_{i=1}^n\bn{d_i}-2\,\mathbf{1}_{\{\text{cycle is a triangle}\}} .
+\]
+Here $\bn d=d(d-1)/2$ counts neighbour pairs. Each makes a triple with its centre. Only triangles get counted three times, so we subtract 2 for a triangle.
+\par To bound $W$ and $Q=d_1^2+d_2^2+d_3^2$, allow all integer lists satisfying these constraints, even those no graph realizes. The minimum entries of 2 in the first $k$ positions and 1 elsewhere leave $2n-(n+k)=n-k$ extra units. Raising the first entry from 2 to $n-2$ takes $n-4$ units. Only for a triangle is there one unit left for the second entry.
+\par Fill the first entry, then place any leftover unit in the second. Transfer only if needed, taking each unit from the rightmost later entry above its minimum. This preserves order. A transfer from $b$ to $a\ge b$ increases the sum of squares by $2(a-b)+2$, so $W$ increases too. If the donor is among the first three, $Q$ rises by the same amount. Otherwise only the recipient affects $Q$, so it still rises.
+\[
+\begin{array}{l@{\quad}l@{\quad}l@{\quad}l}
+\text{Cycle}&\text{Concentrated degrees}& W\text{ at most}& Q\text{ at most}\\[3pt]
+3 &(n-2,3,2,1,\ldots)& \bn{n-2}+2 & (n-2)^2+13\\[2pt]
+4\text{ or longer} &(n-2,2,2,2,1,\ldots)& \bn{n-2}+3 & (n-2)^2+8.
+\end{array}
+\]
+\heading{Compare scores.} Every triple weighs at most $\sqrt Q$. For a longer cycle we have $W\le M$ and $Q<S^2$, so the score is strictly below $MS$. For a triangle we have $W\le M-1$ and $Q\le S^2+4$, giving
+\[
+\Sg(G)\le(M-1)\sqrt{S^2+4} <(M-1)(S+2/S)<MS .
+\]
+The last inequality follows from $S^2-2(M-1)=n+3>0$.\fin
+\newpage
+\beginpage{11.6}{15.2}
+Start with either a cycle or a single vertex as the \emph{core}, with trees growing out from it. Depth means distance from the core. Each outside vertex has a parent one step closer to the core. Its other neighbours are its children. Suppose each core vertex with a child has degree at least $D\ge3$.
+\heading{Lemma.} Let $m$ count vertices at depth two or more and $s$ those at depth exactly two. If $c_u$ is the number of children of $u$, put $t=\sum_{u\text{ outside}}\max\{c_u-1,0\}$. Define
+\[
+ B=\sqrt{12},\quad \varepsilon=B-3,\quad A_D=\sqrt{D^2+8},\quad
+ g_D=A_D-B-\varepsilon .
+\]
+The total $U$ for triples whose middle vertex lies outside the core satisfies
+\[
+ \boxed{\displaystyle U\ \ge\ m B+s\,g_D+t\,(\sqrt{11}-\varepsilon).}
+\]
+Both correction terms have positive coefficients. In fact $\varepsilon<1/2$ and $g_D\ge\sqrt{17}+3-2\sqrt{12}>0$.
+\heading{Downward paths.} Each vertex $z$ at depth at least two gives one triple with its parent and grandparent. Both ancestors have degree at least 2. Thus we get at least $B$ if $z$ has children, and at least $3=B-\varepsilon$ if it is a leaf. At depth two the grandparent is in the core, so we can increase both lower bounds by $A_D-B$. For a leaf this follows from
+\[
+ A_D-\sqrt{D^2+5}=\frac{3}{A_D+\sqrt{D^2+5}}<\frac{3}{B+3}=\varepsilon .
+\]
+\heading{Leaves and forks.} Let $r$ count depth-one vertices with children and $L$ count leaves at depth at least two. The $m$ children of outside vertices have $r+m-L$ distinct parents. After counting one child per parent, $t$ children remain. Thus $m=(r+m-L)+t$, so $L=r+t$. Each of the $r$ parents has a child at depth two, giving $r\le s$. Hence $L\le s+t$.
+\par A parent outside the core with $c\ge2$ children gives $\bn c\ge c-1$ triples with two children, each worth at least $\sqrt{3^2+1^2+1^2}=\sqrt{11}$. Together with the downward paths, these account for all of $U$. Thus
+\[
+ U\ge mB+s(A_D-B)-(s+t)\varepsilon+t\sqrt{11},
+\]
+which gives the stated bound.\fin
+\newpage
+\beginpage{11.6}{15.3}
+\heading{Claim.} For $n\ge5$, among connected graphs with one cycle, a triangle with a path attached at one end has the unique lowest score. The $n$-cycle is the unique runner-up.
+\heading{The benchmark.} The $n$-cycle has $n$ triples of weight $B=\sqrt{12}$. For any other graph in the class, take its cycle of length $\ell$ as the core. Deleting the cycle edges leaves a forest. Each component contains a cycle vertex by connectivity. Two in one component would give a second cycle.
+\par Thus the $k\ge1$ edges leaving the cycle lead to distinct depth-one vertices, leaving $m=n-\ell-k$ deeper vertices. Every cycle vertex with a child has degree at least 3. By page 3, triples centred outside the cycle contribute at least $mB+t(\sqrt{11}-\varepsilon)$.
+\par Each edge leaving the cycle combines with either cycle edge at its starting point. The resulting $2k$ distinct triples each weigh at least $\sqrt{3^2+2^2+1^2}=\sqrt{14}$. It suffices to add the triples entirely on the cycle.
+\heading{A cycle of length at least four.} There are $\ell$ triples on the cycle, each worth at least $B$. Thus
+\[
+ \Sg(G)\ge (m+\ell)B+2k\sqrt{14}>nB .
+\]
+\heading{A triangle with several attachments.} The triangle counts once and weighs at least $\sqrt{17}$. For $k\ge2$ we have
+\[
+ \Sg(G)\ge mB+\sqrt{17}+2k\sqrt{14}>nB ,
+\]
+since $\sqrt{17}+4\sqrt{14}>5B$ and $2\sqrt{14}>B$.
+\heading{A triangle with one attachment.} There are at least two outside vertices. The first therefore has degree at least 2, making each of the two mixed triples worth at least $\sqrt{17}$. If there is a fork outside the triangle, then $t\ge1$ and
+\[
+ \Sg(G)\ge (n-4)B+3\sqrt{17}+\sqrt{11}-\varepsilon>nB .
+\]
+Here $3\sqrt{17}+\sqrt{11}-\varepsilon>12+3-1/2>4B$.
+\par With no fork, the attachment is a single path. Counting the triples directly gives
+\[
+ \Sg(G)=
+ \begin{cases}
+ 3\sqrt{17}+\sqrt{14},& n=5,\\
+ 4\sqrt{17}+3+(n-6)B,& n\ge6 .
+ \end{cases}
+\]
+Both values are below $nB$ (use $\sqrt{17}<4.2$, $\sqrt{14}<4$ and $B>3.4$). This accounts for every possibility and proves both ranks.\fin
+\newpage
+\beginpage{11.7}{15.3}
+\heading{Claim.} A tree is a connected graph with no cycle. For $n\ge6$, among all trees other than a path the unique minimum is a path on $n-1$ vertices with one leaf attached to its second vertex. More generally, fix maximum degree $3\le D\le n-3$. The unique minimizer $F_{n,D}$ has a central vertex with $D-1$ single leaves and one arm of length $n-D$ edges.
+\heading{The centre.} Take any vertex of maximum degree $D$ as a one-vertex core. At least one of its $D$ neighbours has degree at least 2, since $n>D+1$. For the pairs of neighbours that avoid this chosen neighbour, both degrees are at least 1. The pairs containing it have degrees at least 2 and 1. Thus the centred triples contribute at least
+\[
+ R_D=\bn{D-1}\sqrt{D^2+2}+(D-1)\sqrt{D^2+5}.
+\]
+\heading{The arms.} There are $m=n-D-1\ge2$ vertices of depth at least two, so $s\ge1$. With the notation of page 3, we get
+\[
+\begin{aligned}
+ \Sg(T)&\ge R_D+mB+s\,g_D+t(\sqrt{11}-\varepsilon)\\
+ &\ge R_D+\sqrt{D^2+8}+3+(n-D-3)B .
+\end{aligned}
+\]
+For $F_{n,D}$ the long arm has $n-D\ge3$ edges, so its two end triples are distinct even at $D=n-3$. One weighs $\sqrt{D^2+8}$ beside the centre, the other 3 at the tip, with $n-D-3$ of weight $B$ in between. Together with $R_D$ this gives equality. Since both correction coefficients are positive, equality requires $s=1$ and $t=0$. Exactly one arm continues beyond depth one, and it never forks. This forces $F_{n,D}$.
+\heading{Remove the degree restriction.} Every nonpath tree has $D\ge3$. When $D\ge4$, even if $D=n-2$ or $n-1$, the outside contribution is at least $(n-D-1)B$. At the centre we have
+\[
+ \bn D\sqrt{D^2+2}>(D+1)B ,
+\]
+since $\bn D\ge D+1$ for $D\ge4$. Hence every such tree scores more than $nB$. For the proposed tree,
+\[
+ \Sg(F_{n,3})=\sqrt{11}+2\sqrt{14}+\sqrt{17}+3+(n-6)B<nB ,
+\]
+because the constant part is less than $4+8+5+3=20<6B$. Thus $D=3$ gives the unique minimum, as claimed.\fin
+\newpage
+\beginpage{11.35}{14.75}
+\heading{Claim.} Among connected triangle-free graphs on $n\ge4$ vertices, the unique maximizer is the complete bipartite graph with parts of sizes $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$. It joins every pair across the two parts and no pair within either part.
+\heading{Reduce the score to one edge.} If an edge has endpoint degrees $x,y$, its endpoints share no neighbour, so $x+y\le n$. Every connected triple has a unique centre. At a centre of degree $x$ both other degrees are at most $n-x$. Write
+\[
+ f(x)=(x-1)\sqrt{x^2+2(n-x)^2},\qquad
+ H(x,y)=\frac{xy}{x+y}\big(f(x)+f(y)\big).
+\]
+The contribution at a vertex of degree $x$ is at most $xf(x)/2$. Splitting it over its edges gives, with $x,y$ denoting the degrees on each edge,
+\[
+ \Sg(G)\le\frac12\sum_{uv\in E}(f(x)+f(y))
+ =\frac12\sum_{uv\in E}\left(\frac1x+\frac1y\right)H(x,y)
+ \le\frac n2\max H .
+\]
+Each vertex $v$ contributes $d_v$ copies of $1/d_v$, so the weights sum to $n$. We maximize over all positive integer pairs with $x+y\le n$. The bound holds even if some pairs cannot occur together.
+\heading{The maximum is balanced.} Both factors of $H$ increase with either variable. For $z=n-x$, differentiation gives
+\[
+ f'(x)\sqrt{x^2+2z^2}=x(x-1)+z(z+2)+(x-z)^2>0 .
+\]
+Hence $x+y=n$ at a maximum. By symmetry put $x=n(1+t)/2$, $y=n(1-t)/2$, where $0\le t\le1-2/n$. Set $p=\sqrt{3-2t+3t^2}$, $q=\sqrt{3+2t+3t^2}$. Since $p-q=-4t/(p+q)$, substitution gives
+\[
+ H=\frac{n^3}{16}(1-t^2)(p+q)\left(1-\frac2n-\frac{4t^2}{(p+q)^2}\right).
+\]
+The bracket is positive since $f(x)+f(y)>0$. Write $p+q=\sqrt{3(1+t^2)}\,h$, where $h=\sqrt{1-r}+\sqrt{1+r}$ and $r=2t/[3(1+t^2)]$. Since $r'=\frac{2(1-t^2)}{3(1+t^2)^2}>0$, increasing $t$ reduces $h^2=2+2\sqrt{1-r^2}$. Thus $(1-t^2)(p+q)=\sqrt{3(1-t^2)(1-t^4)}\,h$ decreases strictly. Also $t/(p+q)$ increases, as $t/\sqrt{1+t^2}$ increases and $h$ decreases. Hence $H$ decreases strictly with $t$. The least attainable $t$ is 0 for even $n$ and $1/n$ for odd $n$.
+\heading{Equality.} In the balanced complete bipartite graph, every edge realizes the maximizing pair and every neighbour of a degree-$x$ vertex has degree $n-x$. Thus all bounds are attained. Conversely, equality forces every edge to have balanced degrees summing to $n$. For any edge $uv$ its two neighbourhoods partition the vertices into independent sets. Each neighbour of $u$ has degree $n-d(u)$ and so meets the entire opposite part. This forces the claimed graph.\fin
+\newpage
+\beginpage{12}{16.3}
+\heading{Corollary.} Let $G$ be a connected graph on $n$ vertices with maximum degree $D$, where $3\le D\le n-3$. Let $F_{n,D}$ be the tree with $D-1$ single leaves and one path of $n-D$ edges attached to the same central vertex. Then
+\[
+  \boxed{\Sg(G)\ge \Sg(F_{n,D})}
+  \qquad\text{with equality if and only if }G\cong F_{n,D}.
+\]
+\heading{Keep the maximum degree.} Choose a vertex $r$ of degree $D$. Start with the star consisting of $r$ and all $D$ edges from it. While some vertex is missing, connectivity gives an edge joining the current tree to a new vertex. Add that edge and its new endpoint. Each step preserves connectivity and creates no cycle.
+\par The resulting tree $T$ spans all $n$ vertices. It keeps all $D$ edges at $r$, and no vertex has more neighbours in $T$ than in $G$. Thus its maximum degree is exactly $D$, so the bound on page 5 applies.
+\heading{Why an extra edge raises the score.} Suppose $G$ has an edge outside $T$, and let $x$ be one of its endpoints. Every connected triple in $T$ stays connected in $G$, and none of its three degrees decreases. At $x$ the degree strictly increases.
+\par To see that this increase matters, choose a neighbour $y$ of $x$ in $T$. Since $n\ge6$ and $T$ is connected, some edge of $T$ joins $\{x,y\}$ to a third vertex $z$. The triple $\{x,y,z\}$ therefore counts in both graphs and weighs strictly more in $G$. Hence $\Sg(G)>\Sg(T)$ whenever $G\ne T$.
+\heading{Equality.} Combining the two bounds gives
+\[
+  \Sg(G)\ \ge\ \Sg(T)\ \ge\ \Sg(F_{n,D}).
+\]
+Equality forces $G=T$ in the first step and $T\cong F_{n,D}$ in the second. Conversely, $F_{n,D}$ itself has the required order and maximum degree and attains the bound.\fin
+\end{document}

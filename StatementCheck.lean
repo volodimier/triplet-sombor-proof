@@ -3,14 +3,14 @@ import Triplet
 /-!
 # Cross-check of the triplet Sombor statements
 
-Companion to volodimier/triplet-sombor-proof, commit
-b424c260108d79b9c386dae898642fc306df4063. After building that project,
-run `lake env lean -DwarningAsError=true StatementCheck.lean` in its root.
+After building the project, run
+`lake env lean -DwarningAsError=true StatementCheck.lean` in its root.
 
 Source: Ding, Zuo and Jahanbani, MATCH 98 (2027), pp. 457–458 and 475–476,
 https://doi.org/10.46793/match.98-1.46726.
 
-This file restates the claims with a separate sum and explicit edge lists.
+This file restates the three conjectures and the connected-graph
+corollary with a separate sum and explicit edge lists.
 It derives those statements from the repository theorems. Matching a
 natural-language question to a formal statement still requires human judgment.
 -/
@@ -163,6 +163,21 @@ theorem spider_example (n d : ℕ) (hn : 6 ≤ n) (hl : 3 ≤ d) (hu : d ≤ n -
     rw [TSO.treeMin, TSO.R, hb]
     ring
 
+/-- The extension following Conjecture 3 on page 476, with uniqueness.
+There is no tree or acyclicity hypothesis. The final clause checks that
+a connected graph with a cycle cannot tie the minimizing spider. -/
+theorem connected_corollary (hc : G.Connected) (hn : 6 ≤ N)
+    (hl : 3 ≤ G.maxDegree) (hu : G.maxDegree ≤ N - 3) :
+    index (spider N G.maxDegree) ≤ index G ∧
+    (index G = index (spider N G.maxDegree) ↔ Nonempty (G ≃g spider N G.maxDegree)) ∧
+    ((∃ (x : V) (w : G.Walk x x), w.IsCycle) → index (spider N G.maxDegree) < index G) := by
+  have hd : G.maxDegree + 3 ≤ N := by omega
+  rw [spider_agrees, index_agrees, index_agrees]
+  obtain ⟨le,eq⟩ := TSO.connected_fixed G hc hl hd rfl
+  refine ⟨le,eq,?_⟩
+  rintro ⟨x,w,hw⟩
+  exact TSO.connected_fixed_strict G hc hl hd rfl (fun h => h.IsAcyclic w hw)
+
 #print axioms index_agrees
 #print axioms pendant_agrees
 #print axioms star_agrees
@@ -175,5 +190,6 @@ theorem spider_example (n d : ℕ) (hn : 6 ≤ n) (hl : 3 ≤ d) (hu : d ≤ n -
 #print axioms conjecture_two
 #print axioms conjecture_three
 #print axioms conjecture_three_fixed
+#print axioms connected_corollary
 
 end StatementCheck

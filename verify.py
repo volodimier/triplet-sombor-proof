@@ -62,15 +62,22 @@ def verify(build):
                 print("  OK ", name, flush=True)
                 graph.done(name)
     print(f"Compiled all {len(MODULES)} project modules.", flush=True)
-    print("\nStatements and axiom dependencies", flush=True)
-    audit = run(["lean", *FLAGS, "Audit.lean"], env)
-    print(audit, flush=True)
-    names = re.findall(r"^#print axioms ([\w.]+)", (ROOT / "Audit.lean").read_text(), re.M)
-    for name in names:
-        line = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", audit)
-        if not line or not {s.strip() for s in line[1].split(",")} <= AXIOMS:
-            raise RuntimeError(f"Unexpected or missing axiom list for {name}")
-    print(f"Checked {len(names)} axiom lists. Only the allowed standard axioms occur.", flush=True)
+    for filename, title in [("Audit.lean", "Statements and axiom dependencies"),
+                            ("StatementCheck.lean", "Independent restatement of the claims")]:
+        print(f"\n{title}", flush=True)
+        audit = run(["lean", *FLAGS, filename], env)
+        print(audit, flush=True)
+        source = (ROOT / filename).read_text()
+        names = re.findall(r"^#print axioms ([\w.]+)", source, re.M)
+        if not names:
+            raise RuntimeError(f"No axiom checks in {filename}")
+        prefix = "StatementCheck." if filename == "StatementCheck.lean" else ""
+        for name in names:
+            full = prefix + name
+            line = re.search(r"'" + re.escape(full) + r"' depends on axioms:\s*\[([^\]]*)\]", audit)
+            if not line or not {s.strip() for s in line[1].split(",")} <= AXIOMS:
+                raise RuntimeError(f"Unexpected or missing axiom list for {full}")
+        print(f"Checked {len(names)} axiom lists. Only the allowed standard axioms occur.", flush=True)
     print("\nSecond kernel pass", flush=True)
     replay = run(["lean", *FLAGS, "--run", "Replay.lean"], env)
     print(replay, end="")

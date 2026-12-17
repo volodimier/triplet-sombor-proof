@@ -51,6 +51,24 @@ TSO.conjecture3_fixed {V : Type} [Fintype V] (G : SimpleGraph V) (ht : G.IsTree)
   TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ≤ TSO.tripletIndex G ∧
     (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ↔
       Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.connected_fixed {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ↔
+      Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.connected_fixed_strict {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) (hnt : ¬G.IsTree) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) < TSO.tripletIndex G
+TSO.connected_fixed_value {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) :
+  TSO.treeMin (Fintype.card V) d ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.treeMin (Fintype.card V) d ↔ Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.spanning_star {V : Type} (G : SimpleGraph V) [Fintype V] (hc : G.Connected) (r : V) :
+  ∃ T ≤ G, T.IsTree ∧ ∀ (x : V), T.Adj r x ↔ G.Adj r x
+TSO.spanning_maxDegree {V : Type} (G : SimpleGraph V) [Fintype V] (hc : G.Connected) :
+  ∃ T ≤ G, T.IsTree ∧ T.maxDegree = G.maxDegree
+TSO.tripletIndex_lt_of_lt {V : Type} [Fintype V] (H G : SimpleGraph V) (hc : G.Connected) (hn : 3 ≤ Fintype.card V)
+  (hlt : H < G) : TSO.tripletIndex H < TSO.tripletIndex G
 TSO.models1 (n : ℕ) (hn : 5 ≤ n) :
   ((TSO.Witness.tail n hn).Connected ∧ TSO.OneCycle (TSO.Witness.tail n hn)) ∧
     ((SimpleGraph.cycleGraph n).Connected ∧ TSO.OneCycle (SimpleGraph.cycleGraph n)) ∧
@@ -68,6 +86,12 @@ TSO.model3 (n d : ℕ) (hd : 3 ≤ d) (hu : d + 3 ≤ n) :
 'TSO.conjecture2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.conjecture3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.conjecture3_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.connected_fixed_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.spanning_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.spanning_maxDegree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.tripletIndex_lt_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.models1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.model2' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.model3' depends on axioms: [propext, Classical.choice, Quot.sound]

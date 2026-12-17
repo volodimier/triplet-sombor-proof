@@ -1,8 +1,11 @@
 warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
-Project modules: 24. Distinct declarations: 642.
+Project modules: 27. Distinct declarations: 659.
 Replaying declarations in a fresh dependency environment...
   OK  TSO.conjecture1
   OK  TSO.conjecture2
   OK  TSO.conjecture3
   OK  TSO.conjecture3_fixed
+  OK  TSO.connected_fixed
+  OK  TSO.connected_fixed_strict
+  OK  TSO.connected_fixed_value
 Kernel replay passed.

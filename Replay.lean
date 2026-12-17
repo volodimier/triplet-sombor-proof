@@ -36,7 +36,8 @@ def main : IO Unit := do
   let checked ← base.replay decls
   for (n, _) in decls do
     unless checked.contains n do throw <| IO.userError s!"Missing after replay: {n}"
-  for n in [`TSO.conjecture1, `TSO.conjecture2, `TSO.conjecture3, `TSO.conjecture3_fixed] do
+  for n in [`TSO.conjecture1, `TSO.conjecture2, `TSO.conjecture3, `TSO.conjecture3_fixed,
+      `TSO.connected_fixed, `TSO.connected_fixed_strict, `TSO.connected_fixed_value] do
     unless decls.contains n && checked.contains n && !base.contains n do
       throw <| IO.userError s!"Failed to replay {n}"
     IO.println s!"  OK  {n}"
