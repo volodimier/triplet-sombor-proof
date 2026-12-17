@@ -1,0 +1,124 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Clean source build (Lean, warnings treated as errors)
+  OK  Triplet.Imports
+  OK  Triplet.Balance
+  OK  Triplet.Basic
+  OK  Triplet.Defs
+  OK  Triplet.Structure
+  OK  Triplet.TriangleFree
+  OK  Triplet.Triples
+  OK  Triplet.Unicyclic
+  OK  Triplet.Hub
+  OK  Triplet.HubExact
+  OK  Triplet.RingIso
+  OK  Triplet.Split
+  OK  Triplet.Core
+  OK  Triplet.HubIso
+  OK  Triplet.Local
+  OK  Triplet.Witness
+  OK  Triplet.CoreIso
+  OK  Triplet.CycleMin
+  OK  Triplet.Trees
+  OK  Triplet.BroomIso
+  OK  Triplet.TailIso
+  OK  Triplet.Results
+  OK  Triplet.Models
+  OK  Triplet
+Compiled all 24 project modules.
+
+Statements and axiom dependencies
+def TSO.tripletIndex : {V : Type} → [Fintype V] → SimpleGraph V → ℝ :=
+fun {V} [Fintype V] G =>
+  ∑ s ∈ Finset.powersetCard 3 Finset.univ with (SimpleGraph.induce (↑s) G).Connected, √(∑ x ∈ s, ↑(G.degree x) ^ 2)
+def TSO.OneCycle : {V : Type} → SimpleGraph V → [DecidableEq V] → Prop :=
+fun {V} G [DecidableEq V] => ∃! s, ∃ x w, w.IsCycle ∧ w.edges.toFinset = s
+def TSO.NoTri : {V : Type} → SimpleGraph V → Prop :=
+fun {V} G => ∀ (a b c : V), ¬TSO.Tri G a b c
+def TSO.Tri : {V : Type} → SimpleGraph V → V → V → V → Prop :=
+fun {V} G a b c => G.Adj a b ∧ G.Adj b c ∧ G.Adj c a
+@[reducible] def TSO.balanced : (n : ℕ) → SimpleGraph (Fin (n / 2) ⊕ Fin (n - n / 2)) :=
+fun n => completeBipartiteGraph (Fin (n / 2)) (Fin (n - n / 2))
+def TSO.Witness.broom : (n : ℕ) → ℕ → SimpleGraph (Fin n) :=
+fun n d =>
+  { Adj := fun i j => ↑i = 0 ∧ 0 < ↑j ∧ ↑j ≤ d ∨ d ≤ ↑i ∧ ↑j = ↑i + 1 ∨ ↑j = 0 ∧ 0 < ↑i ∧ ↑i ≤ d ∨ d ≤ ↑j ∧ ↑i = ↑j + 1,
+    symm := ⋯, loopless := ⋯ }
+def TSO.Witness.tail : (n : ℕ) → 5 ≤ n → SimpleGraph (Fin n) :=
+fun n hn => TSO.Witness.broom n 3 ⊔ SimpleGraph.fromEdgeSet {s(⟨1, ⋯⟩, ⟨2, ⋯⟩)}
+def TSO.Witness.starPlus : (n : ℕ) → 5 ≤ n → SimpleGraph (Fin n) :=
+fun n hn =>
+  let r := ⟨0, ⋯⟩;
+  let a := ⟨1, ⋯⟩;
+  let b := ⟨2, ⋯⟩;
+  { Adj := fun x y => x ≠ y ∧ (x = r ∨ y = r ∨ x = a ∧ y = b ∨ x = b ∧ y = a), symm := ⋯, loopless := ⋯ }
+TSO.conjecture1 {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) (hu : TSO.OneCycle G)
+  (hn : 5 ≤ Fintype.card V) :
+  TSO.tripletIndex (TSO.Witness.tail (Fintype.card V) hn) < TSO.tripletIndex (SimpleGraph.cycleGraph (Fintype.card V)) ∧
+    TSO.tripletIndex (SimpleGraph.cycleGraph (Fintype.card V)) = 2 * √3 * ↑(Fintype.card V) ∧
+      TSO.tripletIndex (TSO.Witness.tail (Fintype.card V) hn) ≤ TSO.tripletIndex G ∧
+        (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.tail (Fintype.card V) hn) ↔
+            Nonempty (G ≃g TSO.Witness.tail (Fintype.card V) hn)) ∧
+          (¬Nonempty (G ≃g TSO.Witness.tail (Fintype.card V) hn) →
+              TSO.tripletIndex (SimpleGraph.cycleGraph (Fintype.card V)) ≤ TSO.tripletIndex G ∧
+                (TSO.tripletIndex G = TSO.tripletIndex (SimpleGraph.cycleGraph (Fintype.card V)) ↔
+                  Nonempty (G ≃g SimpleGraph.cycleGraph (Fintype.card V)))) ∧
+            TSO.tripletIndex G ≤ TSO.tripletIndex (TSO.Witness.starPlus (Fintype.card V) hn) ∧
+              (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.starPlus (Fintype.card V) hn) ↔
+                Nonempty (G ≃g TSO.Witness.starPlus (Fintype.card V) hn))
+TSO.conjecture2 {V : Type} [Fintype V] (G : SimpleGraph V) (hc : G.Connected) (ht : TSO.NoTri G)
+  (hn : 4 ≤ Fintype.card V) :
+  TSO.tripletIndex G ≤ TSO.tripletIndex (TSO.balanced (Fintype.card V)) ∧
+    (TSO.tripletIndex G = TSO.tripletIndex (TSO.balanced (Fintype.card V)) ↔
+      Nonempty (G ≃g TSO.balanced (Fintype.card V)))
+TSO.conjecture3 {V : Type} [Fintype V] (G : SimpleGraph V) (ht : G.IsTree) (hn : 6 ≤ Fintype.card V)
+  (hp : ¬Nonempty (G ≃g SimpleGraph.pathGraph (Fintype.card V))) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) 3) ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) 3) ↔
+      Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) 3))
+TSO.conjecture3_fixed {V : Type} [Fintype V] (G : SimpleGraph V) (ht : G.IsTree) {d : ℕ} (hd : 3 ≤ d)
+  (hu : d + 3 ≤ Fintype.card V) (hm : G.maxDegree = d) :
+  TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ≤ TSO.tripletIndex G ∧
+    (TSO.tripletIndex G = TSO.tripletIndex (TSO.Witness.broom (Fintype.card V) d) ↔
+      Nonempty (G ≃g TSO.Witness.broom (Fintype.card V) d))
+TSO.models1 (n : ℕ) (hn : 5 ≤ n) :
+  ((TSO.Witness.tail n hn).Connected ∧ TSO.OneCycle (TSO.Witness.tail n hn)) ∧
+    ((SimpleGraph.cycleGraph n).Connected ∧ TSO.OneCycle (SimpleGraph.cycleGraph n)) ∧
+      ((TSO.Witness.starPlus n hn).Connected ∧ TSO.OneCycle (TSO.Witness.starPlus n hn)) ∧
+        TSO.tripletIndex (TSO.Witness.tail n hn) < TSO.tripletIndex (SimpleGraph.cycleGraph n) ∧
+          TSO.tripletIndex (SimpleGraph.cycleGraph n) < TSO.tripletIndex (TSO.Witness.starPlus n hn)
+TSO.model2 (n : ℕ) (hn : 4 ≤ n) :
+  Fintype.card (Fin (n / 2) ⊕ Fin (n - n / 2)) = n ∧ (TSO.balanced n).Connected ∧ TSO.NoTri (TSO.balanced n)
+TSO.model3 (n d : ℕ) (hd : 3 ≤ d) (hu : d + 3 ≤ n) :
+  (TSO.Witness.broom n d).IsTree ∧
+    (TSO.Witness.broom n d).maxDegree = d ∧
+      ¬Nonempty (TSO.Witness.broom n d ≃g SimpleGraph.pathGraph n) ∧
+        TSO.tripletIndex (TSO.Witness.broom n d) = TSO.treeMin n d
+'TSO.conjecture1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.conjecture2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.conjecture3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.conjecture3_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.models1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.model2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.model3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.score_eq_induced_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.score_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.unicyclic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.not_path_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.cycle_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.cycle_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.cycle_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.hub_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.triangleFree_max_iso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.tree_nonpath' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TSO.tree_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Checked 18 axiom lists. Only the allowed standard axioms occur.
+
+Second kernel pass
+Project modules: 24. Distinct declarations: 642.
+Replaying declarations in a fresh dependency environment...
+  OK  TSO.conjecture1
+  OK  TSO.conjecture2
+  OK  TSO.conjecture3
+  OK  TSO.conjecture3_fixed
+Kernel replay passed.
+VERIFICATION PASSED
