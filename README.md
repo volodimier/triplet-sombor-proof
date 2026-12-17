@@ -8,7 +8,7 @@ These are proposed solutions to Section 5 of Xiaoye Ding, Xuewu Zuo and Akbar Ja
 
 ## Where to start
 
-The repository root is a buildable Lean project. The ZIP preserves the original distribution. Both contain the same Lean sources.
+The repository root is a buildable Lean project. The ZIP preserves the original distribution. Both contain the same proof modules. The repository also includes a separate check of the conjecture statements.
 
 Read [Results.lean](Triplet/Results.lean) for the actual statements. In that file, `N` is the number of vertices. The expression `Nonempty (G ≃g H)` means that the vertices can be renamed to make the two graphs identical. [Models.lean](Triplet/Models.lean) proves that the comparison graphs belong to the relevant classes for every allowed size.
 
@@ -35,6 +35,12 @@ The formal proofs take some different routes from the six-page paper.
 
 Lean checks the formal theorem statements and proofs. A mathematical referee can still assess how those statements match the original questions, the alternative arguments in the paper, and the literature.
 
+## Comparing the formal statements with the paper
+
+[StatementCheck.lean](StatementCheck.lean) restates the three conjectures using a second expression for the score and explicit descriptions of the edges. It derives these statements from the project theorems. In particular, it rules out any score strictly between the minimum and the cycle's score, checks the two part sizes for odd and even orders, and verifies the tree formula at every permitted degree.
+
+[StatementCheck.txt](artifacts/StatementCheck.txt) records the comparison, the 12 axiom checks and the fresh build of the proof modules. This checks how the results translate between two formal descriptions. Matching them to the published wording still calls for mathematical judgment.
+
 ## Reproduce the verification
 
 The toolchain is Lean 4.24.0 with Mathlib v4.24.0. With [elan](https://github.com/leanprover/elan) and Git installed, open a terminal in the folder containing this README. Initial setup requires network access and enough space for Lean and Mathlib.
@@ -44,10 +50,11 @@ lake update
 lake exe cache get
 lake build
 lake env lean -DwarningAsError=true Audit.lean
+lake env lean -DwarningAsError=true StatementCheck.lean
 lake env lean --run Replay.lean
 ```
 
-For a clean check using Python 3.10 or later, after fetching the dependencies, run the following command.
+For a separate clean build of the original proof modules with Python 3.10 or later, run the following command after fetching the dependencies. The statement comparison runs separately with the Lean command above.
 
 ```sh
 lake env python3 verify.py
