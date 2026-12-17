@@ -1,0 +1,13 @@
+# Local build products and dependencies
+/.lake/
+*.olean
+*.ilean
+*.olean.*
+*.ilean.*
+__pycache__/
+*.py[cod]
+
+# Local editor and system files
+.DS_Store
+.vscode/
+.idea/
