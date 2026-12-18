@@ -1,4 +1,4 @@
-"""Build the seven-page paper from note.tex and the vector drawings below."""
+"""Build the illustrated paper from note.tex and the vector drawings below."""
 
 import argparse
 from io import BytesIO
@@ -13,6 +13,23 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+
+
+RELATED_WORK = {
+    "GitHub commit e7df3424": (
+        "https://github.com/dwan-ith/math-conjectures/blob/"
+        "e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/triplet-proof.md"
+    ),
+    "DOI 10.5281/zenodo.25088742": "https://doi.org/10.5281/zenodo.25088742",
+    "GitHub commit 24945de3": (
+        "https://github.com/devvv1337/mathematical-results/blob/"
+        "24945de3f88063c24f386829a4c75e8c1d163fc4/match/98-1-457/proof.pdf"
+    ),
+    "Release v2026.12.16": (
+        "https://github.com/ZachL111/open-conjectures-public/blob/v2026.12.16/"
+        "problems/graph-hunt-2/triplet-sombor/triplet-sombor.pdf"
+    ),
+}
 
 
 def typeset():
@@ -110,7 +127,7 @@ def draw_pages():
             t(47, 102, title, 24.5, "B")
         line((48, 748), (564, 748), grey, 0.7)
         t(48, 766, "Proposed proofs   /   Ding, Zuo & Jahanbani, Section 5", 9, "I", slate)
-        t(564, 766, str(i) + "   /   7", 9.4, "B", teal, "r")
+        t(564, 766, str(i) + "   /   8", 9.4, "B", teal, "r")
 
     def check(y, cap, body1, body2):
         line((48, y), (564, y), grey, 0.8)
@@ -161,6 +178,7 @@ def draw_pages():
     )
     t(62, 676, "and Extremal Results,” MATCH 98 (2027), 457–476. Section 5, pages 475–476.", 10)
     t(62, 694, "Open the journal article  /  doi.org/10.46793/match.98-1.46726", 10, "B", teal)
+    t(550, 694, "Earlier work on page 8", 10, "B", teal, "r")
     t(
         62,
         714,
@@ -341,6 +359,10 @@ def draw_pages():
     )
     t(62, 720, "Open the Lean 4 proof  /  TSO.connected_fixed", 9.8, "B", teal)
     end()
+
+    # Page 8
+    head(8, "RELATED WORK", "Earlier proofs and Lean verification")
+    end()
     C.save()
 
     return buffer.getvalue()
@@ -357,6 +379,7 @@ PLACEMENTS = [
     (5, 243, 697),
     (6, 234, 748),
     (7, 262, 668),
+    (8, 124, 740),
 ]
 
 
@@ -381,6 +404,14 @@ def assemble(canvasdoc, body):
             "uri": "https://match.pmf.kg.ac.rs/electronic_versions/Match98/n1/match98n1_457-476.pdf#page=19",
         }
     )
+    canvasdoc[0].insert_link(
+        {
+            "kind": fitz.LINK_GOTO,
+            "from": canvasdoc[0].search_for("Earlier work on page 8")[0],
+            "page": 7,
+            "to": fitz.Point(0, 0),
+        }
+    )
     canvasdoc[6].insert_link(
         {
             "kind": fitz.LINK_URI,
@@ -395,6 +426,12 @@ def assemble(canvasdoc, body):
             "uri": "https://github.com/volodimier/triplet-sombor-proof/blob/main/Triplet/Corollary.lean",
         }
     )
+    references = canvasdoc[7]
+    for label, url in RELATED_WORK.items():
+        hits = references.search_for(label)
+        if len(hits) != 1:
+            raise SystemExit(f"Expected one link label on page 8 for {label!r}.")
+        references.insert_link({"kind": fitz.LINK_URI, "from": hits[0], "uri": url})
     canvasdoc.set_metadata(
         {
             "title": "Which network wins? Three conjectures on the triplet Sombor index and a corollary",
@@ -414,6 +451,7 @@ def assemble(canvasdoc, body):
                     "Trees • Minimum beyond a path",
                     "Triangle-free graphs • Maximum",
                     "Connected graphs • Fixed maximum degree",
+                    "Earlier proofs and Lean verification",
                 ]
             )
         ]

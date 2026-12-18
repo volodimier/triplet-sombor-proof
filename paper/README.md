@@ -1,10 +1,11 @@
 # Building the illustrated paper
 
-Edit [note.tex](note.tex) for the proofs and equations. Edit [render.py](render.py)
-for headings, diagrams, captions, links and layout. The renderer compiles the
-TeX in a temporary directory, then places the eight text blocks on seven pages.
-The first two blocks share page 1. If a block outgrows its space, adjust the
-text or its entry in `PLACEMENTS`.
+Edit [note.tex](note.tex) for the proofs, equations and references. Edit
+[render.py](render.py) for headings, diagrams, captions, links and layout.
+The renderer compiles the TeX in a temporary directory, then places nine
+text blocks on eight pages. The first two blocks share page 1. If a block
+outgrows its space, adjust the text or its entry in `PLACEMENTS`.
+The four link labels on page 8 must match the keys in `RELATED_WORK`.
 
 ## Prerequisites
 

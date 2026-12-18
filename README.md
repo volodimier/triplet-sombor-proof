@@ -4,9 +4,20 @@ Lean 4 verifies the three conjectures and the connected-graph corollary for ever
 
 **The corollary.** Fix the number of vertices n and the maximum degree d, with 3 ≤ d ≤ n−3. Among all connected simple graphs in this class, the unique minimizer is a tree with d−1 short leaves and one arm of length n−d. Every graph in the class that contains a cycle has strictly larger index.
 
-These are proposed solutions to Section 5 of Xiaoye Ding, Xuewu Zuo and Akbar Jahanbani, [On the Triplet Sombor Index: Corrections and Extremal Results](https://match.pmf.kg.ac.rs/electronic_versions/Match98/n1/match98n1_457-476.pdf#page=19), MATCH 98 (2027), 457–476, [DOI 10.46793/match.98-1.46726](https://doi.org/10.46793/match.98-1.46726). The source questions are on pages 475–476. This AI-generated development has not been peer reviewed. Priority has not been established.
+These are proposed solutions to Section 5 of Xiaoye Ding, Xuewu Zuo and Akbar Jahanbani, [On the Triplet Sombor Index: Corrections and Extremal Results](https://match.pmf.kg.ac.rs/electronic_versions/Match98/n1/match98n1_457-476.pdf#page=19), MATCH 98 (2027), 457–476, [DOI 10.46793/match.98-1.46726](https://doi.org/10.46793/match.98-1.46726). The source questions are on pages 475–476. This AI-generated development has not been peer reviewed.
 
 [Read the revised paper (PDF)](artifacts/Triplet-Sombor-Revised.pdf) · [Inspect the verification log](artifacts/Lean-Verification.txt) · [Download the project (ZIP)](https://github.com/volodimier/triplet-sombor-proof/raw/refs/heads/main/artifacts/Triplet-Sombor-Lean4.zip)
+
+## Earlier proofs and Lean verification
+
+To the best of our knowledge, this is the first complete Lean 4 formalization of all three conjectures of Ding, Zuo and Jahanbani, including their equality cases and the connected-graph consequence of Conjecture 3.
+
+This assessment is limited to the combined formalization and the public work we could locate as of 18 December 2026. Earlier manuscripts cover all three conjectures. Two projects already give Lean 4 proofs of Conjecture 2.
+
+- **dwan-ith**, [*Proof of Ding–Zuo–Jahanbani Conjecture 3*](https://github.com/dwan-ith/math-conjectures/blob/e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/triplet-proof.md), 7 December 2026, commit `e7df3424`. The written proof covers both tree results with uniqueness. The [Lean development](https://github.com/dwan-ith/math-conjectures/tree/e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3) verifies five local inequalities.
+- **Pengcheng Zhou**, [*The Mantel-Turán Problem for the Triplet Sombor Index: Resolution and Lean 4 Formalization of a Conjecture of Ding, Zuo, and Jahanbani*](https://doi.org/10.5281/zenodo.25088742), [v1.0.0](https://doi.org/10.5281/zenodo.25088743), 11 December 2026, revised as [v1.0.1](https://doi.org/10.5281/zenodo.25273354), 16 December 2026. The [Lean theorem](https://github.com/meanpickle/triplet-sombor-conjecture-lean4/blob/v1.0.1/lean_tso/TripletSombor/Extremal.lean#L617-L621) strengthens Conjecture 2 to all triangle-free graphs on at least three vertices, including disconnected graphs, with uniqueness.
+- **devvv1337**, [*Extremal triplet Sombor indices of trees and unicyclic graphs*](https://github.com/devvv1337/mathematical-results/blob/24945de3f88063c24f386829a4c75e8c1d163fc4/match/98-1-457/proof.pdf), 12 December 2026, commit `24945de3`. Propositions 1 and 2 give written proofs of Conjectures 1 and 3 with all equality cases.
+- **Zachary J. Lewis**, [*Three conjectures on the triplet Sombor index*](https://github.com/ZachL111/open-conjectures-public/blob/v2026.12.16/problems/graph-hunt-2/triplet-sombor/triplet-sombor.pdf), 16 December 2026, 19:39:06 UTC, [release v2026.12.16](https://github.com/ZachL111/open-conjectures-public/tree/v2026.12.16/problems/graph-hunt-2/triplet-sombor). Theorems 1–3 cover all three conjectures. Theorem 3 includes the connected-graph corollary with uniqueness. The accompanying Lean 4 proofs cover Conjecture 2.
 
 ## Where to start
 
@@ -40,7 +51,7 @@ The public definition `TSO.tripletIndex` sums over all three-element vertex sets
 
 [Unicyclic.lean](Triplet/Unicyclic.lean) proves the equivalence between a unique cycle and equally many vertices and edges for connected graphs. A cycle is identified by its undirected edge set, regardless of starting point or direction. [BroomIso.lean](Triplet/BroomIso.lean) proves the exact equivalence between excluding the path and having a branch vertex in the tree setting. The comparison graphs are explicit in [Witness.lean](Triplet/Witness.lean), [HubExact.lean](Triplet/HubExact.lean) and Mathlib.
 
-The formal proofs take some different routes from the seven-page paper.
+Some formal proofs use different arguments from those on pages 2–7 of the paper.
 
 - The paper bounds the largest unicyclic score by moving degree units. [Hub.lean](Triplet/Hub.lean) instead bounds the squares of the excess degrees above two.
 - The counting lemma on page 3 motivates the lower bounds. [Local.lean](Triplet/Local.lean) transfers a credit of √12−3 from each leaf to its neighbour. The total is unchanged. The resulting local inequalities are used in [CycleMin.lean](Triplet/CycleMin.lean) and [Trees.lean](Triplet/Trees.lean).
