@@ -1,4 +1,8 @@
-import Triplet.Results
+module
+
+public import Triplet.Results
+
+@[expose] public section
 
 /-!
 # Admissibility of the comparison graphs
@@ -38,7 +42,7 @@ theorem model2 (n : ℕ) (hn : 4 ≤ n) :
     (balanced n).Connected ∧ NoTri (balanced n) := by
   have hv : 4 ≤ Fintype.card (Fin n) := by simpa
   obtain ⟨K,inst,hc,ht,hs⟩ := triangleFree_max_exists hv
-  letI := inst
+  let := inst
   have he : Nonempty (K ≃g balanced (Fintype.card (Fin n))) := triangleFree_max_iso K hc ht hv hs
   rw [Fintype.card_fin] at he
   obtain ⟨e⟩ := he

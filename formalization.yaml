@@ -1,0 +1,201 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: "Extremal graphs for the triplet Sombor index"
+  description: >-
+    For each connected three-vertex set in a finite simple graph, take the
+    Euclidean norm of its three degrees in the full graph. The triplet Sombor
+    index is the sum of these weights. We prove the three conjectures of Ding,
+    Zuo and Jahanbani. For connected graphs with one cycle we determine the
+    smallest, second smallest and largest values and their extremizers.
+    For connected triangle-free graphs the balanced complete bipartite graph
+    maximizes the index. We identify the minimizing trees among nonpaths and
+    at prescribed maximum degree. The latter minimum also holds for connected
+    graphs of the same order and maximum degree. All extremizers are unique
+    up to isomorphism in the stated ranges.
+  authors: [volodimier]
+  responsible_maintainers: [volodimier]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: [05C09, 05C35, 05C92]
+
+sources:
+  - title: "On the Triplet Sombor Index: Corrections and Extremal Results"
+    authors: [Xiaoye Ding, Xuewu Zuo, Akbar Jahanbani]
+    id: https://doi.org/10.46793/match.98-1.46726
+    type: paper
+    location: "MATCH 98 (2027), 457–476, Section 5, pp. 475–476"
+    relationship: formalizes
+    note: >-
+      This paper poses Conjectures 1–3 and observes that the last bound would
+      extend to connected graphs. We formalize the statements, prove them and
+      determine all equality cases. The corollary uses a spanning subgraph
+      case of the paper's Theorem 16, which we prove in Lean.
+  - title: Triplet Sombor Index of Graphs
+    authors: [Mina Abdulkareem Sultan, Farzad Shaveisi, Behrouz Edalatzadeh]
+    id: https://doi.org/10.46793/match.97-3.18026
+    type: paper
+    location: "MATCH 97 (2027), 1263–1280, Definition 1"
+    relationship: background
+    note: The original index counts each unordered connected triple once, even a triangle.
+  - title: Proof of Ding–Zuo–Jahanbani Conjecture 3
+    authors: [dwan-ith]
+    id: https://github.com/dwan-ith/math-conjectures/blob/e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/triplet-proof.md
+    type: other
+    location: "7 December 2026, Sections 1–4"
+    relationship: independently-proves
+    note: Both tree results include uniqueness. The earlier argument joins pendant paths.
+  - title: "The Mantel–Turán Problem for the Triplet Sombor Index: Resolution of a Conjecture of Ding, Zuo, and Jahanbani"
+    authors: [Pengcheng Zhou]
+    id: https://github.com/meanpickle/triplet-sombor-conjecture-lean4/blob/v1.0.1/paper/main.pdf
+    type: paper
+    location: "Version 1.0.1, 16 December 2026, Theorem 1.4"
+    relationship: independently-proves
+    note: >-
+      The overlap is Conjecture 2. Zhou also treats disconnected graphs and
+      order three, and gives a maximum-degree bound beyond our claim.
+  - title: Extremal triplet Sombor indices of trees and unicyclic graphs
+    authors: [devvv1337]
+    id: https://github.com/devvv1337/mathematical-results/blob/24945de3f88063c24f386829a4c75e8c1d163fc4/match/98-1-457/proof.pdf
+    type: paper
+    location: "12 December 2026, Propositions 1 and 2"
+    relationship: independently-proves
+    note: Earlier written proofs of Conjectures 1 and 3 include the equality cases.
+  - title: Three conjectures on the triplet Sombor index
+    authors: [Zachary J. Lewis]
+    id: https://github.com/ZachL111/open-conjectures-public/blob/v2026.12.16/problems/graph-hunt-2/triplet-sombor/triplet-sombor.pdf
+    type: paper
+    location: "16 December 2026, 19:39:06 UTC, release v2026.12.16, Theorems 1–3"
+    relationship: independently-proves
+    note: >-
+      Lewis covers all three conjectures and the connected-graph corollary
+      with uniqueness. His triangle-free theorem also allows disconnected graphs.
+
+related_formalizations:
+  - id: https://github.com/dwan-ith/math-conjectures/blob/e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/LocalInequalities.lean
+    relationship: independent
+    note: dwan-ith verifies five local inequalities. Our proofs cover arbitrary trees in the stated ranges.
+  - id: https://doi.org/10.5281/zenodo.25273354
+    relationship: independent
+    note: >-
+      Pengcheng Zhou's Lean proof of the stronger triangle-free theorem
+      appeared in v1.0.0 on 11 December 2026 (doi:10.5281/zenodo.25088743).
+      The linked archive is v1.0.1.
+  - id: https://github.com/ZachL111/open-conjectures-public/tree/v2026.12.16/problems/graph-hunt-2/triplet-sombor/lean
+    relationship: independent
+    note: Lewis's accompanying Lean project covers Conjecture 2, including uniqueness.
+
+status:
+  scope: >-
+    The eight theorems below cover every allowed graph order and include the
+    comparison graphs' eligibility. The proofs use the usual three Lean
+    axioms and assume no result from the cited papers. The eight deliberate
+    proof holes in Challenge.lean specify Comparator targets. The counts
+    below refer to the proof development, including Solution.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+automation:
+  methods:
+    - method: agent
+      models: [ChatGPT]
+      framework: OpenAI ChatGPT
+      tool_setup: >-
+        AI agents developed the mathematical arguments, searched for
+        counterexamples, checked the literature and drafted the illustrated paper.
+      prompting_notes: >-
+        The maintainer asked for solutions to open problems, critical review of
+        the arguments, comparison with the published statements and a search
+        for earlier proofs.
+    - method: agent
+      models: [OpenAI Codex]
+      framework: OpenAI Codex
+      tool_setup: >-
+        AI agents wrote and revised the Lean code using Lean, Lake, Mathlib,
+        Python verification scripts and compiler feedback. They prepared the
+        Lean 4.37 port and the separate Challenge and Solution modules.
+  notes: >-
+    The human project author and maintainer, identified by the GitHub handle
+    volodimier, initiated and directed the project, requested independent
+    checks of the statements and extended the scope to the corollary with
+    uniqueness. AI systems generated the mathematical proofs, Lean code and
+    exposition. The tool names identify the systems used. Exact model
+    revisions for every stage were not recorded.
+
+fidelity:
+  divergences: >-
+    The formalization preserves the ranges of the three published conjectures.
+    Uniqueness means uniqueness up to graph isomorphism. The results include
+    equality characterizations for Conjectures 1 and 2 and the fixed-degree
+    bound in Conjecture 3, plus strictness for graphs containing a cycle in
+    the corollary. Some proof methods differ from the accompanying paper,
+    as detailed in the README. Lean checks the formal arguments. The paper's
+    alternative arguments and the original authors' computational searches
+    lie outside this verification.
+
+review:
+  status: agent-reviewed
+  reviewers: [ChatGPT, OpenAI Codex]
+  notes: >-
+    AI agents compared the graph definitions, vertex counts, degree ranges and
+    equality cases with the published questions. StatementCheck.lean gives
+    additional checks with alternative definitions. No independent human peer
+    review has taken place. We identified the four earlier projects after
+    developing our proofs. The public search as of 18 December 2026 found no
+    earlier complete Lean treatment of all three together. Priority remains
+    uncertain.
+
+alignment:
+  namespace: TripletSombor
+  statements:
+    - source: "Conjecture 1, p. 475"
+      lean: TripletSombor.unicyclic_examples
+      module: Solution
+      status: proved
+      note: For n ≥ 5 the three examples are connected, have one cycle each and have strictly increasing scores in the order below.
+    - source: "Conjecture 1, p. 475"
+      lean: TripletSombor.conjecture1
+      module: Solution
+      status: proved
+      note: >-
+        Among connected graphs on n ≥ 5 vertices with exactly one cycle, a
+        triangle with a path of length n−3 attached minimizes the index.
+        The n-cycle ranks second at 2√3 n. A star with one extra edge
+        between leaves maximizes the index. Each rank is unique.
+    - source: "Conjecture 2, pp. 475–476"
+      lean: TripletSombor.balanced_example
+      module: Solution
+      status: proved
+      note: For n ≥ 4 the balanced complete bipartite graph is connected, triangle-free and has n vertices.
+    - source: "Conjecture 2, pp. 475–476"
+      lean: TripletSombor.conjecture2
+      module: Solution
+      status: proved
+      note: For connected triangle-free graphs on n ≥ 4 vertices, the unique maximizer has all edges between two parts of sizes floor(n/2) and ceil(n/2), and none within either part.
+    - source: "Spider formula on p. 475 and Conjecture 3 on p. 476"
+      lean: TripletSombor.spider_example
+      module: Solution
+      status: proved
+      note: >-
+        For n ≥ 6 and 3 ≤ d ≤ n−3 the spider with d−1 arms of length one
+        and one of length n−d is a nonpath tree of maximum degree d.
+        Its index equals the explicit expression on page 475.
+    - source: "Conjecture 3, first part, p. 476"
+      lean: TripletSombor.conjecture3
+      module: Solution
+      status: proved
+      note: Among all nonpath trees on n ≥ 6 vertices, the unique minimizer has arm lengths 1, 1 and n−3.
+    - source: "Conjecture 3, second part, p. 476"
+      lean: TripletSombor.conjecture3_fixed
+      module: Solution
+      status: proved
+      note: At fixed maximum degree 3 ≤ d ≤ n−3 and order n ≥ 6 the spider above is the unique minimizing tree.
+    - source: "Observation following Conjecture 3, p. 476"
+      lean: TripletSombor.connected_corollary
+      module: Solution
+      status: proved
+      note: Among all connected graphs of the same order and maximum degree in that range the same spider uniquely minimizes the index. Every graph in the class containing a cycle scores strictly higher.

@@ -1,6 +1,10 @@
-import Triplet.Structure
-import Triplet.Split
-import Triplet.Local
+module
+
+public import Triplet.Structure
+public import Triplet.Split
+public import Triplet.Local
+
+@[expose] public section
 
 /-!
 # Minimum scores for trees
@@ -41,7 +45,7 @@ private theorem armCost_nonneg (ht : G.IsTree) (hn : 6 ≤ Fintype.card V)
   next h =>
     obtain ⟨hm, hd⟩ := mem_filter.mp h
     exact surplus_adj G hd hr ((G.mem_neighborFinset _ _).mp hm).symm
-  next => exact surplus_nonneg G ht.isConnected (by omega) v
+  next => exact surplus_nonneg G ht.connected (by omega) v
 
 private theorem armCost_pos {r v : V} (hr : 3 ≤ G.degree r) (hv : 3 ≤ G.degree v) :
     0 < armCost G r v := by
@@ -76,7 +80,7 @@ private theorem tree_identity (ht : G.IsTree) {r : V} (hr : 3 ≤ G.degree r) :
   rw [score_of_noTri G (tree_noTri G ht), sum_sub_distrib, hs,
     sum_erase_eq_sub (mem_univ _), surplus_sum, hd]
   unfold surplus base
-  rw [if_neg (by omega : G.degree r ≠ 1)]
+  rw [ite_eq_right (by omega : G.degree r ≠ 1)]
   linear_combination eps * hl
 
 omit [DecidableEq V] in
@@ -101,14 +105,14 @@ private theorem long_arm (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) {r x : V}
   obtain ⟨hwr, hwm⟩ := mem_erase.mp (show w ∈ (G.neighborFinset x).erase r by simp [hw])
   have haw := (G.mem_neighborFinset _ _).mp hwm
   refine ⟨w, haw, hwr.symm, ?_⟩
-  have hwpos := dpos G ht.isConnected (by omega) w
+  have hwpos := dpos G ht.connected (by omega) w
   have hwle := hb.2 w hwr
   by_contra hne
   have hw1 : G.degree w = 1 := by omega
   let S := insert w (insert r (G.neighborFinset r))
   have hrS : r ∈ S := mem_insert_of_mem (mem_insert_self _ _)
   have hfull : S = univ := by
-    refine closed_univ G ht.isConnected ?_ ⟨r, hrS⟩
+    refine closed_univ G ht.connected ?_ ⟨r, hrS⟩
     intro v hv y hy
     rcases mem_insert.mp hv with rfl | hv
     · have h := leaf_unique G hw1 haw.symm hy
@@ -125,7 +129,7 @@ private theorem long_arm (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) {r x : V}
       rw [mem_singleton.mp hym]
       exact mem_insert_self _ _
     have hv1 : G.degree v = 1 := by
-      have hpos := dpos G ht.isConnected (by omega) v
+      have hpos := dpos G ht.connected (by omega) v
       have hlt : ¬2 ≤ G.degree v := by
         intro hd
         have hmem : v ∈ innerN G r := mem_filter.mpr ⟨hv, hd⟩
@@ -160,9 +164,9 @@ private theorem armCost_eq_zero (ht : G.IsTree) (hn : 6 ≤ Fintype.card V)
           mem_filter.mpr ⟨(G.mem_neighborFinset _ _).mpr hvr.symm, hd⟩
         rw [hi] at hmem
         exact h (mem_singleton.mp hmem)
-      have hd := dpos G ht.isConnected (by omega) v
-      exact surplus_leaf G ht.isConnected (by omega) (by omega)
-    · apply surplus_small G ht.isConnected (by omega) (hb.2 v hv)
+      have hd := dpos G ht.connected (by omega) v
+      exact surplus_leaf G ht.connected (by omega) (by omega)
+    · apply surplus_small G ht.connected (by omega) (hb.2 v hv)
       intro a ha'
       exact hb.2 a (by rintro rfl; contradiction)
 
@@ -197,7 +201,7 @@ theorem tree_bound (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) {r : V}
     (hr : 3 ≤ G.degree r) (hu : G.degree r + 3 ≤ Fintype.card V) :
     treeMin (Fintype.card V) (G.degree r) ≤ score G ∧
     (score G = treeMin (Fintype.card V) (G.degree r) ↔ BroomAt G r) := by
-  obtain ⟨x, hm, hd⟩ := inner_nb G ht.isConnected r (by omega)
+  obtain ⟨x, hm, hd⟩ := inner_nb G ht.connected r (by omega)
   have hne : (innerN G r).Nonempty := ⟨x, mem_filter.mpr ⟨hm, hd⟩⟩
   have hk : 1 ≤ (innerN G r).card := card_pos.mpr hne
   have hk' : (1 : ℝ) ≤ (innerN G r).card := by exact_mod_cast hk
@@ -230,7 +234,7 @@ theorem tree_fixed (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) {d : ℕ} (hl : 3
     (hu : d + 3 ≤ Fintype.card V) (hmax : G.maxDegree = d) :
     treeMin (Fintype.card V) d ≤ score G ∧
     (score G = treeMin (Fintype.card V) d ↔ ∃ r, G.degree r = d ∧ BroomAt G r) := by
-  haveI : Nonempty V := ht.isConnected.nonempty
+  have : Nonempty V := ht.connected.nonempty
   obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
   have hd := hr.symm.trans hmax
   have h := tree_bound G ht hn (r := r) (by omega) (by omega)
@@ -290,7 +294,7 @@ theorem tree_nonpath (ht : G.IsTree) (hn : 6 ≤ Fintype.card V)
   obtain ⟨v, hv⟩ := hb
   by_cases hm : G.maxDegree = 3
   · exact tree_fixed G ht hn (by decide) (by omega) hm
-  haveI : Nonempty V := ⟨v⟩
+  have : Nonempty V := ⟨v⟩
   obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
   have hle := G.degree_le_maxDegree v
   have hgt := tree_high_degree G ht hn (r := r) (by omega)

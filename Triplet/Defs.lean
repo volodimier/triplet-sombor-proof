@@ -1,4 +1,9 @@
-import Triplet.Basic
+module
+
+public import Triplet.Basic
+
+@[expose] public section
+
 noncomputable section
 namespace TSO
 open Finset SimpleGraph

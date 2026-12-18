@@ -1,10 +1,11 @@
-"""Recompile every local module, audit its public results and replay the project.
+"""Recompile the proofs and Solution, audit public results and replay the project.
 
-Run with Python 3.10+ and Lean 4.24.0 on PATH. The LEAN_PATH environment
-must contain the compiled Mathlib 4.24.0 dependencies. See README.md.
+Run with Python 3.10+ via lake env, using Lean and Mathlib 4.37.0.
+Challenge is a separate specification. Run lake comparator for the comparison.
 """
 import concurrent.futures
 import graphlib
+import json
 import os
 from pathlib import Path
 import re
@@ -14,7 +15,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parent
 SOURCES = sorted((ROOT / "Triplet").glob("*.lean")) + [ROOT / "Triplet.lean"]
 MODULES = {p.relative_to(ROOT).with_suffix("").as_posix().replace("/", "."): p for p in SOURCES}
-IMPORT = re.compile(r"^import (Triplet(?:\.\w+)*)\s*$", re.MULTILINE)
+IMPORT = re.compile(r"^(?:public )?import (Triplet(?:\.\w+)*)\s*$", re.MULTILINE)
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 FLAGS = ["-DwarningAsError=true"]
 
@@ -23,7 +24,7 @@ def run(args, env):
     proc = subprocess.run(args, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT)
     if proc.returncode or "PANIC" in proc.stdout or "uncaught exception" in proc.stdout:
-        raise RuntimeError(f"{' '.join(args)}\n{proc.stdout}")
+        raise RuntimeError(f"{' '.join(args)} (exit status {proc.returncode})\n{proc.stdout}")
     return proc.stdout
 
 
@@ -32,10 +33,14 @@ def verify(build):
     # Do not reuse previously built project modules. External Mathlib
     # artifacts are dependencies and are intentionally reused.
     external = [os.path.abspath(p) for p in env.get("LEAN_PATH", "").split(os.pathsep)
-                if p and not (Path(p) / "Triplet").exists() and not (Path(p) / "Triplet.olean").exists()]
+                if p and not any((Path(p) / name).exists() for name in
+                                 ("Triplet", "Triplet.olean", "Solution.olean", "Challenge.olean"))]
     env["LEAN_PATH"] = os.pathsep.join([str(build)] + external)
     env["LEAN_NUM_THREADS"] = "2"
-    print(run(["lean", "--version"], env).strip())
+    version = run(["lean", "--version"], env).strip()
+    if "version 4.37.0," not in version:
+        raise RuntimeError(f"Expected Lean 4.37.0, got {version}")
+    print(version)
     print("Clean source build (Lean, warnings treated as errors)", flush=True)
     (build / "Triplet").mkdir()
     graph = graphlib.TopologicalSorter()
@@ -62,6 +67,14 @@ def verify(build):
                 print("  OK ", name, flush=True)
                 graph.done(name)
     print(f"Compiled all {len(MODULES)} project modules.", flush=True)
+    config = json.loads((ROOT / "comparator.json").read_text())
+    solution = config["solution_module"]
+    if solution != "Solution" or config["challenge_module"] != "Challenge":
+        raise RuntimeError("Unexpected Comparator modules")
+    if set(config["permitted_axioms"]) != AXIOMS:
+        raise RuntimeError("Unexpected Comparator axiom policy")
+    run(["lean", *FLAGS, "-o", str(build / "Solution.olean"), "Solution.lean"], env)
+    print("  OK  Solution", flush=True)
     for filename, title in [("Audit.lean", "Statements and axiom dependencies"),
                             ("StatementCheck.lean", "Independent restatement of the claims")]:
         print(f"\n{title}", flush=True)
@@ -71,6 +84,10 @@ def verify(build):
         names = re.findall(r"^#print axioms ([\w.]+)", source, re.M)
         if not names:
             raise RuntimeError(f"No axiom checks in {filename}")
+        if filename == "Audit.lean":
+            exported = [n for n in names if n.startswith("TripletSombor.")]
+            if not exported or exported != config["theorem_names"]:
+                raise RuntimeError("Solution audit and Comparator theorem list differ")
         prefix = "StatementCheck." if filename == "StatementCheck.lean" else ""
         for name in names:
             full = prefix + name
@@ -79,10 +96,12 @@ def verify(build):
                 raise RuntimeError(f"Unexpected or missing axiom list for {full}")
         print(f"Checked {len(names)} axiom lists. Only the allowed standard axioms occur.", flush=True)
     print("\nSecond kernel pass", flush=True)
-    replay = run(["lean", *FLAGS, "--run", "Replay.lean"], env)
-    print(replay, end="")
-    if "Kernel replay passed." not in replay or f"Project modules: {len(MODULES)}." not in replay:
-        raise RuntimeError("Kernel replay incomplete")
+    for options in ([], ["--solution"]):
+        replay = run(["lean", *FLAGS, "--run", "Replay.lean", *options], env)
+        print(replay, end="")
+        count = len(MODULES) + int(bool(options))
+        if "Kernel replay passed." not in replay or f"Project modules: {count}." not in replay:
+            raise RuntimeError("Kernel replay incomplete")
     print("VERIFICATION PASSED")
 
 

@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "TripletSombor.unicyclic_examples",
+    "TripletSombor.conjecture1",
+    "TripletSombor.balanced_example",
+    "TripletSombor.conjecture2",
+    "TripletSombor.spider_example",
+    "TripletSombor.conjecture3",
+    "TripletSombor.conjecture3_fixed",
+    "TripletSombor.connected_corollary"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

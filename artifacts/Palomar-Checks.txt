@@ -1,0 +1,105 @@
+Local Palomar preflight
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Verifier source https://github.com/PalomarRegistry/PalomarSubmission/tree/371b10270cd842146ac1d535cfa756092da526ff
+
+This is a local check. Only the registry can issue a Palomar verification.
+The local driver used Palomar's configuration, export targets, metadata
+and source checks, and verdict parsers. Comparator and the kernel replays
+ran in an outer bubblewrap sandbox with read-only inputs and seccomp
+blocking all socket creation. This host denied NETLINK_ROUTE, so the
+nested Comparator sandbox could not start. We used the Comparator flag
+--inadvisably-no-sandbox inside that outer sandbox. The resulting warning
+is reproduced below. Palomar's hosted resource controls were unavailable.
+
+Inputs (SHA-256)
+32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e  lean-toolchain
+d4b177a871b04174c5d4a3bcf8f0ded85b18e402943393ca0800794ef9ce1272  lake-manifest.json
+6b5cfec7f126cedf34b0c1c061d04e4e26484f0b08ff5297b138a5d325352bed  comparator.json
+915cd24f68ea8bd58ea067fec8338cf90a4ecbda6e01ac963ae91f0dcbca5ad3  Challenge.lean
+5a5aa4a4b6281b824c96657c718961095e59e1d2b5ed871e8be8b25a627cc446  Solution.lean
+
+Preflight
+  PASS  All 9 checkouts match the pinned revisions. The transitive
+        dependencies match the Mathlib v4.37.0 manifest.
+  PASS  Mathlib b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+  PASS  All 32 Lean files meet the line limit and use the module system.
+  PASS  Single root LICENSE and formalization.yaml metadata checks.
+  PASS  Palomar direct challenge source audit reported high trust.
+        The only external imports are the 3 Mathlib modules.
+  PASS  Recursive closure of 3,425 files. The 1,677 dependency files
+        outside the Lean distribution match their pinned Git blobs.
+  PASS  Positive and negative controls. Comparator accepted a valid proof
+        and rejected a different statement, an extra axiom and an ill-typed
+        export. Each extra checker exited 0 on the valid proof and
+        nonzero on the deliberately ill-typed export. On that negative
+        control, lean4lean aborted (134) and NanoDa panicked (101).
+        Neither occurred on the project export.
+
+Challenge was compiled separately from the project against dependencies
+alone under a randomized protected module name. Its 8 expected sorry
+warnings mark the 8 statement holes. Solution came from the Lake build.
+The allowed axioms were propext, Quot.sound, Classical.choice.
+
+Matched theorems
+  TripletSombor.unicyclic_examples
+  TripletSombor.conjecture1
+  TripletSombor.balanced_example
+  TripletSombor.conjecture2
+  TripletSombor.spider_example
+  TripletSombor.conjecture3
+  TripletSombor.conjecture3_fixed
+  TripletSombor.connected_corollary
+
+leanexport outputs (SHA-256 for this run)
+2e720c97c8327bf3494b216f0a665f9581818e9d7bc0c896c1a63e5db84a31cc  Challenge.ndjson
+3db4defc53cfd1d56102264d2e7b0be6121c0733663ee4811792cd67352c6d49  Solution.ndjson
+
+lake comparator --inadvisably-no-sandbox --config protected.json
+  --challenge-from-export Challenge.ndjson --solution-from-export Solution.ndjson
+  Lean default kernel accepts the solution
+  Your solution is okay!
+  WARNING: Sandbox disabled, this run is not trustworthy.
+  Exit 0
+
+Separate replays of the same Solution export
+  con-ron --jobs=2 --verified     accepted 18,110 declarations, exit 0
+  NanoDa (4 threads)              accepted, exit 0
+  con-leche --jobs=2 --verified   accepted 18,110 declarations, exit 0
+  leanchecker-paranoid --silent --from-export   accepted, exit 0
+  lean4lean --import             checked 18,107 declarations, exit 0
+
+Palomar uses con-leche only as a fallback for con-ron. The con-leche,
+leanchecker-paranoid and lean4lean runs were additional local checks.
+
+Records in the Solution export, including dependencies
+  3 axiom, 4,870 def, 526 inductive, 2 opaque, 4 quot, 12,705 thm
+  Total of 18,110 declaration records.
+  lean4lean counts Quot once because its kernel generates Quot.mk,
+  Quot.lift and Quot.ind together with Quot. This explains the three
+  fewer declarations in its report.
+  https://github.com/Kha/lean4lean/blob/lean4-bundle-4.35/Main.lean#L112-L116
+  The three axioms are Classical.choice, Quot.sound and propext.
+
+Local preflight with PalomarSubmission 371b10270cd842146ac1d535cfa756092da526ff
+Metadata v0.4 schema, required fields and taxonomies PASS
+Source-based substantive development with 6 sources and 3 earlier formalizations
+Licensee 10.0.0 via Palomar detector PASS MIT
+Lean/Mathlib toolchains, Lake manifest, all 9 pinned revisions and Mathlib dependency closure PASS
+Source checks PASS for 32 Lean files. No submodules, LFS filters or misplaced build artifacts.
+Challenge source PASS, 145 lines, 6966 bytes, 8 deliberate theorem placeholders, direct Mathlib imports only
+Comparator configuration, source names, allowed axioms, 8 theorem names, metadata alignment and dependency shadowing checks PASS
+Local metadata and source preflight passed. No remote submission or editorial review.
+
+Separate Lake build of the specification
+
+$ lake build Challenge
+⚠ [3379/3381] Built Challenge (1.4s)
+warning: Challenge.lean:73:8: declaration uses `sorry`
+warning: Challenge.lean:84:8: declaration uses `sorry`
+warning: Challenge.lean:96:8: declaration uses `sorry`
+warning: Challenge.lean:103:8: declaration uses `sorry`
+warning: Challenge.lean:110:8: declaration uses `sorry`
+warning: Challenge.lean:121:8: declaration uses `sorry`
+warning: Challenge.lean:129:8: declaration uses `sorry`
+warning: Challenge.lean:138:8: declaration uses `sorry`
+Build completed successfully (3381 jobs).

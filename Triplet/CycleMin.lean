@@ -1,6 +1,10 @@
-import Triplet.Structure
-import Triplet.Split
-import Triplet.Local
+module
+
+public import Triplet.Structure
+public import Triplet.Split
+public import Triplet.Local
+
+@[expose] public section
 
 /-!
 # The two smallest scores of connected unicyclic graphs
@@ -215,7 +219,7 @@ private theorem tri_surplus {a b c : V} (t : Tri G a b c) :
     have hr : 374 / 100 < Real.sqrt 14 := Real.lt_sqrt_of_sq_lt (by norm_num)
     unfold eps
     linarith only [hr, B_upper]
-  rw [surplus, if_neg (by omega : G.degree a ≠ 1), base]
+  rw [surplus, ite_eq_right (by omega : G.degree a ≠ 1), base]
   linarith only [tri_center G t, mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr da'),
     mul_nonneg he (Nat.cast_nonneg (α := ℝ) (leafN G a))]
 
@@ -270,7 +274,7 @@ private theorem score_attachment (hc : G.Connected) (he : G.edgeFinset.card = Fi
   rw [score_triangle G hc he h.t]
   rw [surplus, surplus, surplus]
   norm_num only [ca, cb, cc, leafN, h.na, h.nb, h.nc, base, wt, filter_insert,
-    filter_singleton, h.da, h.db, h.dc, if_neg hxa, ite_false, card_empty, Nat.cast_zero,
+    filter_singleton, h.da, h.db, h.dc, ite_eq_right hxa, ite_false, card_empty, Nat.cast_zero,
     Nat.cast_ofNat]
   ring
 

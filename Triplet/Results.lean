@@ -1,12 +1,16 @@
-import Triplet.BroomIso
-import Triplet.Triples
-import Triplet.TriangleFree
-import Triplet.Unicyclic
-import Triplet.TailIso
-import Triplet.RingIso
-import Triplet.HubIso
-import Triplet.Witness
-import Triplet.Trees
+module
+
+public import Triplet.BroomIso
+public import Triplet.Triples
+public import Triplet.TriangleFree
+public import Triplet.Unicyclic
+public import Triplet.TailIso
+public import Triplet.RingIso
+public import Triplet.HubIso
+public import Triplet.Witness
+public import Triplet.Trees
+
+@[expose] public section
 
 /-!
 # The three triplet Sombor conjectures
@@ -101,7 +105,7 @@ theorem conjecture2 (hc : G.Connected) (ht : NoTri G) (hn : 4 ≤ N) :
     tripletIndex G ≤ tripletIndex (balanced N) ∧
     (tripletIndex G = tripletIndex (balanced N) ↔ Nonempty (G ≃g balanced N)) := by
   obtain ⟨K, inst, hK, hF, hs⟩ := triangleFree_max_exists hn
-  letI := inst
+  let := inst
   obtain ⟨e⟩ := triangleFree_max_iso K hK hF hn hs
   have he := (score_iso K (balanced N) e).symm.trans hs
   rw [index_eq_score, index_eq_score, he]

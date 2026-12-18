@@ -1,5 +1,9 @@
-import Triplet.CoreIso
-import Mathlib.Combinatorics.SimpleGraph.Hasse
+module
+
+public import Triplet.CoreIso
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+
+@[expose] public section
 
 /-!
 # Brooms and paths
@@ -47,7 +51,7 @@ theorem broom_iso (hG : G.IsTree) (hH : H.IsTree) (hn : Fintype.card V = Fintype
     Nonempty (G ≃g H) := by
   obtain ⟨S, hs⟩ := broom_core G hg
   obtain ⟨T, ht⟩ := broom_core H hh
-  refine core_iso G H hG.isConnected hH.isConnected hn hs ht ?_
+  refine core_iso G H hG.connected hH.connected hn hs ht ?_
   rw [hs.2.2.2.2.1, ht.2.2.2.2.1] at he
   omega
 
@@ -87,7 +91,7 @@ of the path on the same number of vertices. -/
 theorem not_path_iff (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) :
     ¬Nonempty (G ≃g pathGraph (Fintype.card V)) ↔ ∃ v, 3 ≤ G.degree v := by
   classical
-  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨⟨s, hs⟩, hp⟩ := path_degrees (Fintype.card V) (by omega)
   constructor
   · intro h
@@ -96,8 +100,8 @@ theorem not_path_iff (ht : G.IsTree) (hn : 6 ≤ Fintype.card V) :
     have hcon : (pathGraph (Fintype.card V)).Connected := by
       obtain ⟨n, he⟩ : ∃ n, Fintype.card V = n + 1 := ⟨Fintype.card V - 1, by omega⟩
       rw [he]
-      exact pathGraph_connected n
-    exact h (core_iso G _ ht.isConnected hcon (Fintype.card_fin _).symm
+      exact connected_pathGraph_add_one n
+    exact h (core_iso G _ ht.connected hcon (Fintype.card_fin _).symm
       (path_core G hr (fun v => Nat.le_of_lt_succ (hg v))) (path_core _ hs hp) rfl)
   · rintro ⟨v, hd⟩ ⟨e⟩
     have h := iso_degree_le_two G _ e hp v

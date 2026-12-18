@@ -1,4 +1,8 @@
-import Triplet.Imports
+module
+
+public import Triplet.Imports
+
+@[expose] public section
 
 noncomputable section
 namespace TSO

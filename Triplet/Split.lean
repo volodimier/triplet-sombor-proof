@@ -1,4 +1,8 @@
-import Triplet.Defs
+module
+
+public import Triplet.Defs
+
+@[expose] public section
 
 /-!
 # Centred triples and a distinguished neighbour

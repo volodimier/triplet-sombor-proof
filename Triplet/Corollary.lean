@@ -1,6 +1,10 @@
-import Triplet.Models
-import Triplet.Monotonicity
-import Triplet.Spanning
+module
+
+public import Triplet.Models
+public import Triplet.Monotonicity
+public import Triplet.Spanning
+
+@[expose] public section
 
 /-!
 # Connected graphs with prescribed maximum degree

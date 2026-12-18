@@ -1,5 +1,9 @@
-import Triplet.Hub
-import Triplet.HubExact
+module
+
+public import Triplet.Hub
+public import Triplet.HubExact
+
+@[expose] public section
 
 /-!
 # Sharp maximum and uniqueness in the unicyclic class
@@ -18,7 +22,7 @@ theorem hub_sharp (n : ℕ) (hn : 5 ≤ n) :
     ∃ (H : SimpleGraph (Fin n)) (_ : DecidableRel H.Adj),
       H.Connected ∧ H.edgeFinset.card = n ∧ score H = hubValue n := by
   obtain ⟨H, inst, hc, he, r, hr⟩ := exists_hub n hn
-  letI := inst
+  let _ := inst
   refine ⟨H, inst, hc, he, ?_⟩
   simpa using score_hub H hc (by simpa using he) (by simpa using hn) r (by simpa using hr)
 
@@ -35,7 +39,7 @@ theorem hub_max (hc : G.Connected) (he : G.edgeFinset.card = Fintype.card V)
     have h := score_hub G hc he hn r hr
     exact ⟨h.le, iff_of_true h ⟨r, hr⟩⟩
   obtain ⟨H, inst, hc', he', r, hr⟩ := exists_hub (Fintype.card V) hn
-  letI := inst
+  let _ := inst
   have hcard := Fintype.card_fin (Fintype.card V)
   have he'' := he'.trans hcard.symm
   have hn' := hn.trans_eq hcard.symm

@@ -1,4 +1,8 @@
-import Triplet
+module
+
+public import Triplet
+
+@[expose] public section
 
 /-!
 # Cross-check of the triplet Sombor statements
@@ -41,8 +45,8 @@ theorem index_agrees : index G = TSO.tripletIndex G := by
 /-- Specify each undirected edge once, with its smaller endpoint first. -/
 def graph (n : ℕ) (edge : ℕ → ℕ → Prop) : SimpleGraph (Fin n) where
   Adj i j := (i.val < j.val ∧ edge i.val j.val) ∨ (j.val < i.val ∧ edge j.val i.val)
-  symm := by intro i j h; exact h.symm
-  loopless := by intro i h; rcases h with h | h <;> exact (lt_irrefl _ h.1)
+  symm := by constructor; intro i j h; exact h.symm
+  loopless := by constructor; intro i h; rcases h with h | h <;> exact (lt_irrefl _ h.1)
 
 /-- All edges on 0,1,2 plus a path from 0 through 3,4,...,n−1. -/
 def pendant (n : ℕ) := graph n fun i j =>
@@ -176,7 +180,7 @@ theorem connected_corollary (hc : G.Connected) (hn : 6 ≤ N)
   obtain ⟨le,eq⟩ := TSO.connected_fixed G hc hl hd rfl
   refine ⟨le,eq,?_⟩
   rintro ⟨x,w,hw⟩
-  exact TSO.connected_fixed_strict G hc hl hd rfl (fun h => h.IsAcyclic w hw)
+  exact TSO.connected_fixed_strict G hc hl hd rfl (fun h => h.isAcyclic w hw)
 
 #print axioms index_agrees
 #print axioms pendant_agrees

@@ -1,5 +1,9 @@
-import Triplet.Structure
-import Triplet.Split
+module
+
+public import Triplet.Structure
+public import Triplet.Split
+
+@[expose] public section
 
 /-!
 # Local estimates after transferring a constant from each leaf
@@ -30,7 +34,7 @@ theorem surplus_sum : ∑ v, surplus G v = raw G - (Fintype.card V : ℝ)*B -
         apply sum_congr rfl
         intro x _
         by_cases hx : G.degree x = 1
-        · simp only [hx, if_true]
+        · simp only [hx, ite_true]
           have he : univ.filter (fun v => G.Adj v x) = G.neighborFinset x := by
             ext v
             simp [adj_comm]
@@ -142,7 +146,7 @@ private theorem two_delta {v x : V} (hd : G.degree v = 2) (hx : G.Adj v x)
   unfold delta
   refine sub_le_sub ?_ le_rfl
   by_cases h : G.degree y = 1
-  · rw [if_pos h, h]
+  · rw [ite_eq_left h, h]
     push_cast
     have hx' : (2:ℝ) ≤ G.degree x := by exact_mod_cast hx2
     have hq : (3:ℝ) ≤ Real.sqrt (4+(G.degree x:ℝ)^2+1^2) :=
@@ -155,7 +159,7 @@ private theorem two_delta {v x : V} (hd : G.degree v = 2) (hx : G.Adj v x)
     · linarith [eps_pos]
     · nlinarith [mul_le_mul_of_nonneg_right hq eps_pos.le,
         Real.sq_sqrt (by positivity : 0 ≤ 4+(G.degree x:ℝ)^2+1^2)]
-  · rw [if_neg h, add_zero]
+  · rw [ite_eq_right h, add_zero]
     have hp := (G.degree_pos_iff_exists_adj y).mpr ⟨v,hy.symm⟩
     have hy' : (2:ℝ) ≤ G.degree y := by exact_mod_cast (by omega : 2 ≤ G.degree y)
     apply Real.sqrt_le_sqrt
@@ -185,7 +189,7 @@ theorem surplus_branch {v : V} (hv : 3 ≤ G.degree v) : (5:ℝ)/2 < surplus G v
         positivity : 0 ≤ (G.degree v:ℝ)*((G.degree v:ℝ)-1)/2)).trans (center_lo G v)
   have hE := mul_nonneg eps_pos.le (Nat.cast_nonneg (α := ℝ) (leafN G v))
   unfold surplus base
-  rw [if_neg (by omega : G.degree v ≠ 1)]
+  rw [ite_eq_right (by omega : G.degree v ≠ 1)]
   have he : B+eps ≤ 394/100 := by unfold eps; linarith [B_ub]
   nlinarith only [hE, hC, B_ub, hd, sq_nonneg ((G.degree v:ℝ)-3),
     mul_le_mul_of_nonneg_right he (by linarith : 0 ≤ (G.degree v:ℝ)-2)]
@@ -223,7 +227,7 @@ theorem surplus_adj_strict {v r : V} (hv : 3 ≤ G.degree v) (hr : 3 ≤ G.degre
         (sum_nonneg fun _ _ => sum_nonneg fun _ _ => Real.sqrt_nonneg _) (by norm_num))
   have hE := mul_nonneg eps_pos.le (Nat.cast_nonneg (α := ℝ) (leafN G v))
   unfold surplus base
-  rw [if_neg (by omega : G.degree v ≠ 1)]
+  rw [ite_eq_right (by omega : G.degree v ≠ 1)]
   have he : B+eps < A := by unfold eps; linarith [B_ub]
   change A - B < _
   nlinarith only [hE, hC, mul_lt_mul_of_pos_right he (by linarith : 0 < (G.degree v:ℝ)-2)]

@@ -1,5 +1,9 @@
-import Triplet.Split
-import Mathlib.Combinatorics.SimpleGraph.Circulant
+module
+
+public import Triplet.Split
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+
+@[expose] public section
 
 /-!
 # Extremal graphs exist at every admissible order
@@ -18,8 +22,8 @@ namespace Witness
 def broom (n d : ℕ) : SimpleGraph (Fin n) where
   Adj i j := (i.val = 0 ∧ 0 < j.val ∧ j.val ≤ d) ∨ (d ≤ i.val ∧ j.val = i.val + 1) ∨
     (j.val = 0 ∧ 0 < i.val ∧ i.val ≤ d) ∨ (d ≤ j.val ∧ i.val = j.val + 1)
-  symm := by intro i j h; omega
-  loopless := by intro i; omega
+  symm := by constructor; intro i j h; omega
+  loopless := by constructor; intro i; omega
 
 instance (n d : ℕ) : DecidableRel (broom n d).Adj := by
   intro i j
@@ -59,7 +63,8 @@ private theorem broom_tree (hd : 2 ≤ d) : (broom n d).IsTree := by
     · intro e
       induction e using Sym2.ind with
       | _ x y =>
-        simp only [mem_edgeFinset, mem_edgeSet, broom]
+        rw [mem_edgeFinset, mem_edgeSet]
+        simp only [broom]
         intro h
         rcases h with h | h | h | h
         · exact ⟨y.val - 1, by omega, Sym2.eq_iff.mpr (Or.inl (by
@@ -71,7 +76,8 @@ private theorem broom_tree (hd : 2 ≤ d) : (broom n d).IsTree := by
         · exact ⟨y.val, by omega, Sym2.eq_iff.mpr (Or.inr (by
             simp only [Fin.ext_iff]; split <;> omega))⟩
     · intro i hi
-      simp only [mem_edgeFinset, mem_edgeSet, broom]
+      rw [mem_edgeFinset, mem_edgeSet]
+      simp only [broom]
       split <;> omega
     · intro i j hi hj he
       simp only [Sym2.eq_iff, Fin.ext_iff] at he
@@ -82,11 +88,12 @@ private theorem broom_degree (hd : 2 ≤ d) (hn : d < n) :
     (broom n d).degree 0 = d := by
   refine card_eq_of_bijective (fun i hi => (⟨i+1, by omega⟩ : Fin n)) ?_ ?_ ?_
   · intro j hj
-    simp only [mem_neighborFinset, broom, Fin.val_zero] at hj
+    rw [mem_neighborFinset] at hj
+    simp only [broom, Fin.val_zero] at hj
     exact ⟨j.val - 1, by omega, Fin.ext (by dsimp; omega)⟩
   · intro i hi
-    simp [broom]
-    omega
+    rw [mem_neighborFinset]
+    exact Or.inl ⟨rfl, Nat.zero_lt_succ _, hi⟩
   · intro i j _ _ he
     simpa using congrArg Fin.val he
 
@@ -94,7 +101,8 @@ private theorem broom_other (hd : 2 ≤ d) {x : Fin n} (hx : x ≠ 0) :
     (broom n d).degree x ≤ 2 := by
   by_contra! h
   obtain ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩ := two_lt_card.mp h
-  simp only [mem_neighborFinset, broom] at ha hb hc
+  rw [mem_neighborFinset] at ha hb hc
+  simp only [broom] at ha hb hc
   simp only [ne_eq, Fin.ext_iff, Fin.val_zero] at hx
   omega
 
@@ -102,7 +110,8 @@ private theorem broom_leaf {x : Fin n} (hx : 0 < x.val) (hxd : x.val < d) :
     (broom n d).degree x = 1 := by
   refine card_eq_one.mpr ⟨0, ?_⟩
   ext y
-  simp only [mem_neighborFinset, broom, mem_singleton, Fin.ext_iff, Fin.val_zero]
+  rw [mem_neighborFinset, mem_singleton]
+  simp only [broom, Fin.ext_iff, Fin.val_zero]
   omega
 
 private theorem broom_inner (hd : 2 ≤ d) (hn : d + 2 ≤ n) :
@@ -114,13 +123,20 @@ private theorem broom_inner (hd : 2 ≤ d) (hn : d + 2 ≤ n) :
   rw [innerN, mem_filter, mem_singleton]
   constructor
   · rintro ⟨hx, hx'⟩
-    simp only [mem_neighborFinset, broom, Fin.val_zero] at hx
+    rw [mem_neighborFinset] at hx
+    simp only [broom, Fin.val_zero] at hx
     by_contra hne
     have := broom_leaf (x := x) (d := d) (by omega) (by simp only [Fin.ext_iff, r] at hne; omega)
     omega
   · rintro rfl
-    refine ⟨?_, one_lt_card.mpr ⟨0, ?_, z, ?_, ?_⟩⟩ <;>
-      simp [broom, r, z, Fin.ext_iff] <;> omega
+    refine ⟨?_, one_lt_card.mpr ⟨0, ?_, z, ?_, ?_⟩⟩
+    · rw [mem_neighborFinset]
+      exact Or.inl ⟨rfl, show 0 < d by omega, le_rfl⟩
+    · rw [mem_neighborFinset]
+      exact Or.inr (Or.inr (Or.inl ⟨rfl, show 0 < d by omega, le_rfl⟩))
+    · rw [mem_neighborFinset]
+      exact Or.inr (Or.inl ⟨le_rfl, rfl⟩)
+    · simp [z, Fin.ext_iff]
 
 end Witness
 
@@ -129,7 +145,7 @@ open Witness
 theorem broom_spec (n d : ℕ) (hd : 3 ≤ d) (hn : d + 3 ≤ n) :
     (broom n d).IsTree ∧ (broom n d).maxDegree = d ∧
       ∃ r, (broom n d).degree r = d ∧ BroomAt (broom n d) r := by
-  letI : NeZero n := ⟨by omega⟩
+  let : NeZero n := ⟨by omega⟩
   have hr : (broom n d).degree 0 = d := broom_degree (by omega) (by omega)
   refine ⟨broom_tree (by omega), ?_, 0, hr,
     broom_inner (by omega) (by omega), fun _ h => broom_other (by omega) h⟩
@@ -144,7 +160,7 @@ theorem tail_spec (n : ℕ) (hn : 5 ≤ n) :
     (tail n hn).Connected ∧ (tail n hn).edgeFinset.card = Fintype.card (Fin n) ∧
       ∃ a b c, Tri (tail n hn) a b c ∧ (tail n hn).degree a = 3 ∧
         ∀ x, x ≠ a → (tail n hn).degree x ≤ 2 := by
-  letI : NeZero n := ⟨by omega⟩
+  let : NeZero n := ⟨by omega⟩
   let b : Fin n := ⟨1, by omega⟩
   let c : Fin n := ⟨2, by omega⟩
   have hb : (0 : Fin n) ≠ b := by simp [b, Fin.ext_iff]
@@ -160,7 +176,7 @@ theorem tail_spec (n : ℕ) (hn : 5 ≤ n) :
       ext y
       simp [G, hxb, hxc]
     rw [degree, hu, degree]
-  refine ⟨ht.isConnected.mono hm, ?_, 0, b, c,
+  refine ⟨ht.connected.mono hm, ?_, 0, b, c,
     ⟨hm ?_, ?_, hm ?_⟩, ?_, ?_⟩
   · have hs : G.edgeFinset = insert s(b,c) T.edgeFinset := by
       ext e
@@ -212,7 +228,7 @@ theorem ring_spec (n : ℕ) (hn : 5 ≤ n) :
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
   let G := cycleGraph (k + 3)
   have hd : ∀ v, G.degree v = 2 := fun _ => cycleGraph_degree_three_le
-  refine ⟨cycleGraph_connected, ?_, hd⟩
+  refine ⟨connected_cycleGraph_add_one, ?_, hd⟩
   have hs := G.sum_degrees_eq_twice_card_edges
   simp only [hd, sum_const, card_univ, smul_eq_mul] at hs
   unfold G at hs

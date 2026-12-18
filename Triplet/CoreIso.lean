@@ -1,4 +1,8 @@
-import Triplet.Core
+module
+
+public import Triplet.Core
+
+@[expose] public section
 
 /-!
 # Uniqueness by extending the isomorphism along the remaining path

@@ -1,1 +1,3 @@
-import Triplet.Corollary
+module
+
+public import Triplet.Corollary

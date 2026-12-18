@@ -1,4 +1,8 @@
-import Triplet.Results
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+@[expose] public section
 
 /-!
 # Spanning trees retaining a full star
@@ -20,9 +24,9 @@ private theorem nonbridge_away (r : V) {x : V} {p : G.Walk x x} (hp : p.IsCycle)
   by_cases hr : r ∈ p.support
   · -- Starting at the root, the second edge cannot return immediately.
     have hq := hp.rotate hr
-    generalize p.rotate hr = q at hq
+    generalize p.rotate r hr = q at hq
     cases q with
-    | nil => exact hq.not_of_nil.elim
+    | nil => exact (Walk.not_isCycle_nil hq).elim
     | cons h q =>
       cases q with
       | nil => exact h.ne rfl |>.elim
@@ -33,11 +37,11 @@ private theorem nonbridge_away (r : V) {x : V} {p : G.Walk x x} (hp : p.IsCycle)
           apply hm
           exact List.mem_cons.mpr (.inl (Sym2.eq_iff.mpr (.inr ⟨e.symm, rfl⟩)))
         · intro hb
-          exact (isBridge_iff_adj_and_forall_cycle_notMem.mp hb).2 _ hq
+          exact hb.notMem_edges_of_isCycle hq
             (List.mem_cons.mpr (.inr List.mem_cons_self))
   · -- Otherwise even the first edge avoids the root.
     cases p with
-    | nil => exact hp.not_of_nil.elim
+    | nil => exact (Walk.not_isCycle_nil hp).elim
     | cons h p =>
       refine ⟨_, _, h, ?_, ?_, ?_⟩
       · intro e
@@ -45,7 +49,7 @@ private theorem nonbridge_away (r : V) {x : V} {p : G.Walk x x} (hp : p.IsCycle)
       · intro e
         exact hr (List.mem_cons.mpr (.inr (e ▸ p.start_mem_support)))
       · intro hb
-        exact (isBridge_iff_adj_and_forall_cycle_notMem.mp hb).2 _ hp List.mem_cons_self
+        exact hb.notMem_edges_of_isCycle hp List.mem_cons_self
 
 variable [Fintype V]
 
@@ -65,7 +69,7 @@ theorem spanning_star (hc : G.Connected) (r : V) :
     intro h
     have := h hab
     simp at this
-  refine hm.not_prop_of_lt hlt ⟨hc'.connected_delete_edge_of_not_isBridge hbr, ?_⟩
+  refine hm.not_prop_of_lt hlt ⟨hc'.preconnected.connected_deleteEdges_of_not_isBridge hbr, ?_⟩
   intro v hv
   exact deleteEdges_adj.mpr ⟨hstar _ hv, by simp [ha.symm, hb.symm]⟩
 
@@ -73,7 +77,7 @@ theorem spanning_star (hc : G.Connected) (r : V) :
 degree of the graph. -/
 theorem spanning_maxDegree (hc : G.Connected) :
     ∃ T : SimpleGraph V, T ≤ G ∧ T.IsTree ∧ T.maxDegree = G.maxDegree := by
-  haveI : Nonempty V := hc.nonempty
+  have : Nonempty V := hc.nonempty
   obtain ⟨r, hr⟩ := G.exists_maximal_degree_vertex
   obtain ⟨T, ht, htree, hstar⟩ := spanning_star G hc r
   refine ⟨T, ht, htree, le_antisymm ?_ ?_⟩

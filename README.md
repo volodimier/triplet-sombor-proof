@@ -8,6 +8,16 @@ These are proposed solutions to Section 5 of Xiaoye Ding, Xuewu Zuo and Akbar Ja
 
 [Read the revised paper (PDF)](artifacts/Triplet-Sombor-Revised.pdf) · [Inspect the verification log](artifacts/Lean-Verification.txt) · [Download the project (ZIP)](https://github.com/volodimier/triplet-sombor-proof/raw/refs/heads/main/artifacts/Triplet-Sombor-Lean4.zip)
 
+## Reviewing the formalization
+
+Start with [Challenge.lean](Challenge.lean). It gives the index, the graphs and the eight claims in 145 lines using only Mathlib imports. Five claims give the bounds and all equality cases. The other three show that the proposed extremal graphs really do belong to the classes being compared. For example, the first claim proves that each of the three examples has exactly one cycle and that their scores are strictly ordered.
+
+The eight `sorry` placeholders in that file mark the questions for [Palomar](https://palomar-registry.org/how-to-submit). [Solution.lean](Solution.lean) proves all eight without importing the question file. Lean's Comparator checks that the proofs answer those exact questions. The proof modules contain no placeholders.
+
+[comparator.json](comparator.json) lists the claims and permitted axioms. [formalization.yaml](formalization.yaml) maps each claim to the published source and records prior work, authorship, automation and review. All submission files use the default paths at the repository root. [Local check results](artifacts/Palomar-Checks.txt) are included for reproducibility. Only Palomar can issue a registry entry.
+
+The repository uses the [MIT license](LICENSE). The maintainer `volodimier` initiated and directed this project. ChatGPT and Codex generated the mathematical arguments, Lean code, checks and illustrated paper. No independent human peer review has taken place.
+
 ## Earlier proofs and Lean verification
 
 To the best of our knowledge, this is the first complete Lean 4 formalization of all three conjectures of Ding, Zuo and Jahanbani, including their equality cases and the connected-graph consequence of Conjecture 3.
@@ -68,31 +78,37 @@ Lean checks the formal theorem statements and proofs. A mathematical referee can
 
 ## Reproduce the verification
 
-The toolchain is Lean 4.24.0 with Mathlib v4.24.0. With [elan](https://github.com/leanprover/elan) and Git installed, open a terminal in the folder containing this README. Initial setup requires network access and enough space for Lean and Mathlib.
+[lean-toolchain](lean-toolchain) selects Lean 4.37.0. The [Lake manifest](lake-manifest.json) pins Mathlib v4.37.0 and its dependencies. With [elan](https://github.com/leanprover/elan), Git and Python 3.10 or later installed, run the following in the project root. The first command downloads the cache for the Mathlib imports the proofs need.
 
 ```sh
-lake update
-lake exe cache get
+lake exe cache get $(awk '/^public import Mathlib\./ {print $3}' Triplet/*.lean Challenge.lean | sort -u)
 lake build
-lake env lean -DwarningAsError=true Audit.lean
-lake env lean -DwarningAsError=true StatementCheck.lean
-lake env lean --run Replay.lean
-```
-
-To repeat the full check in a clean build directory with Python 3.10 or later, run the following command after fetching the dependencies.
-
-```sh
 lake env python3 verify.py
 ```
 
-The Python driver uses a fresh temporary directory for compiled project modules, treats Lean warnings as errors, checks 24 axiom lists from the project audit and 13 from the statement comparison, then runs the kernel replay. It exits with failure if a check fails. The last line of a successful run is `VERIFICATION PASSED`.
+The default build includes both the proof library and `Solution`. The [verification script](verify.py) recompiles them in a fresh directory, treats warnings as errors, checks the axiom lists and replays the proofs. A successful run ends with `VERIFICATION PASSED`. The script runs the two memory-intensive replay passes one at a time.
 
-## Evidence included
+To inspect the individual checks after the default build, use these commands.
 
-[Lean-Verification.txt](artifacts/Lean-Verification.txt) records the clean source build, the definitions and theorem statements printed by Lean, all 37 axiom queries and the replay. All 27 project modules compiled. All 659 distinct project declarations passed a second check with Lean's kernel in an environment containing only the external imports. Mathlib and the Lean toolchain are dependencies. The replay uses the same kernel implementation. The separate statement check imports the project and runs outside the replay.
+```sh
+lake env lean -DwarningAsError=true Audit.lean
+lake env lean -DwarningAsError=true StatementCheck.lean
+lake env lean -DwarningAsError=true --run Replay.lean
+lake env lean -DwarningAsError=true --run Replay.lean --solution
+lake build Challenge
+```
 
-The only axioms reported were `propext`, `Classical.choice` and `Quot.sound`. These are Lean's standard principles for equivalent propositions, choosing witnesses and quotient types. No project axiom, unfinished proof or native-code shortcut is used.
+Only the last command should warn about the eight deliberate placeholders. For an independent comparison, use a **separate fresh checkout** with no existing `.lake` directory. Run as an unprivileged user on Linux with bubblewrap available.
 
-A separate Lake build of the same sources also passed. [lake-build.log](lake-build.log), [lake-audit.log](lake-audit.log), [lake-statements.log](lake-statements.log) and [lake-replay.log](lake-replay.log) contain its output. The dependency-source warning in these logs comes from using a local Mathlib v4.24.0 checkout with the released Mathlib cache in the verification environment. The portable Lake configuration requests the same release from Git. The machine-specific manifest and compiled objects are excluded.
+```sh
+lake comparator --paranoid
+```
 
-[SHA256SUMS](SHA256SUMS) lists the distributed files and their checksums. On Linux, run `sha256sum -c SHA256SUMS` inside the project directory to check the contents.
+## Verification evidence
+
+- [Lean-Verification.txt](artifacts/Lean-Verification.txt) records the clean build and 45 axiom checks. These cover 24 project results and supporting facts, the eight public proofs in `Solution` and 13 comparisons with alternative definitions. The only reported axioms are `propext`, `Classical.choice` and `Quot.sound`.
+- [Replay.lean](Replay.lean) checks 651 declarations in the 27 library modules, then 693 in 28 modules when `Solution` is included. Each pass uses Lean's own kernel with only the external imports loaded. It also checks that the proof modules do not import `Challenge`. The statement comparison runs separately.
+- [Palomar-Checks.txt](artifacts/Palomar-Checks.txt) records the local metadata, source, import, Comparator and external proof checks. This host could not start Comparator's nested sandbox. The local run used an outer bubblewrap sandbox with socket creation blocked and compared separately generated exports. Lean’s kernel and all five bundled external checkers accepted the same proof export. Palomar runs its own checks on the submitted Git commit.
+- The separate Lake run produced the [build](lake-build.log), [axiom audit](lake-audit.log), [statement comparison](lake-statements.log) and [kernel replay](lake-replay.log) logs.
+
+[SHA256SUMS](SHA256SUMS) lists the distributed files and their checksums. On Linux, run `sha256sum -c SHA256SUMS` inside the project directory to check the contents. The ZIP contains its own checksum list for the files inside it.

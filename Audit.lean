@@ -1,4 +1,6 @@
-import Triplet
+module
+
+import Solution
 
 /-! Inspect the definition, the complete theorem statements, and their logical dependencies. -/
 #print TSO.tripletIndex
@@ -48,3 +50,13 @@ import Triplet
 #print axioms TSO.triangleFree_max_iso_iff
 #print axioms TSO.tree_nonpath
 #print axioms TSO.tree_fixed
+
+/- The exported Palomar claims, including all three attainment checks. -/
+#print axioms TripletSombor.unicyclic_examples
+#print axioms TripletSombor.conjecture1
+#print axioms TripletSombor.balanced_example
+#print axioms TripletSombor.conjecture2
+#print axioms TripletSombor.spider_example
+#print axioms TripletSombor.conjecture3
+#print axioms TripletSombor.conjecture3_fixed
+#print axioms TripletSombor.connected_corollary

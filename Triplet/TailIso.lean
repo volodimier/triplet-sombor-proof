@@ -1,5 +1,9 @@
-import Triplet.CycleMin
-import Triplet.CoreIso
+module
+
+public import Triplet.CycleMin
+public import Triplet.CoreIso
+
+@[expose] public section
 
 /-!
 # Uniqueness of the minimizing unicyclic graph up to isomorphism

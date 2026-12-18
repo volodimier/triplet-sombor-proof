@@ -1,5 +1,9 @@
-import Triplet.Structure
-import Mathlib.Combinatorics.SimpleGraph.Circulant
+module
+
+public import Triplet.Structure
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+
+@[expose] public section
 
 /-!
 # Uniqueness of the ring
@@ -39,7 +43,7 @@ theorem iso_of_injective_degree [Nonempty V] (hc : H.Connected)
       have hm := (H.mem_neighborFinset _ _).mpr hz
       rw [← hn] at hm
       obtain ⟨y, _, rfl⟩ := mem_image.mp hm
-      exact mem_image_of_mem f (mem_univ _) 
+      exact mem_image_of_mem f (mem_univ _)
     · exact univ_nonempty.image f
   have hsurj : Function.Surjective f := by
     intro w
@@ -68,13 +72,12 @@ private theorem iso_cycle_of_walk (hc : G.Connected) (hd : ∀ v, G.degree v = 2
     {x : V} {p : G.Walk x x} (hp : p.IsCycle) :
     Nonempty (cycleGraph p.length ≃g G) := by
   have hl := hp.three_le_length
-  haveI : NeZero p.length := ⟨by omega⟩
+  have : NeZero p.length := ⟨by omega⟩
   let f : Fin p.length → V := fun i => p.getVert i.val
   have hf : Function.Injective f := by
     intro i j h
     apply Fin.ext
-    exact hp.getVert_injOn' (by simp only [Set.mem_setOf_eq]; omega)
-      (by simp only [Set.mem_setOf_eq]; omega) h
+    exact hp.getVert_injOn' i.isLt j.isLt h
   have hadj : ∀ ⦃i j⦄, (cycleGraph p.length).Adj i j → G.Adj (f i) (f j) := by
     intro i j h
     rcases cycleGraph_adj'.mp h with h | h

@@ -1,4 +1,8 @@
-import Triplet.Structure
+module
+
+public import Triplet.Structure
+
+@[expose] public section
 
 /-!
 # Unicyclic graphs with a universal vertex
@@ -197,12 +201,13 @@ def Witness.starPlus (n : ℕ) (hn : 5 ≤ n) : SimpleGraph (Fin n) := by
   exact {
     Adj := fun x y => x ≠ y ∧ (x = r ∨ y = r ∨ (x = a ∧ y = b) ∨ (x = b ∧ y = a))
     symm := by
+      constructor
       rintro x y ⟨hne, h | h | ⟨h, k⟩ | ⟨h, k⟩⟩
       · exact ⟨hne.symm, .inr (.inl h)⟩
       · exact ⟨hne.symm, .inl h⟩
       · exact ⟨hne.symm, .inr (.inr (.inr ⟨k, h⟩))⟩
       · exact ⟨hne.symm, .inr (.inr (.inl ⟨k, h⟩))⟩
-    loopless := fun _ h => h.1 rfl
+    loopless := ⟨fun _ h => h.1 rfl⟩
   }
 
 instance (n : ℕ) (hn : 5 ≤ n) : DecidableRel (Witness.starPlus n hn).Adj :=
@@ -225,6 +230,7 @@ theorem starPlus_spec (n : ℕ) (hn : 5 ≤ n) :
     · exact Adj.reachable (show H.Adj r x from ⟨h, .inl rfl⟩)
   have hall : H.neighborFinset r = univ.erase r := by
     ext x
+    rw [H.mem_neighborFinset]
     simp [H, Witness.starPlus, r, ne_comm]
   have hd : H.degree r = n - 1 := by
     rw [← H.card_neighborFinset_eq_degree, hall, card_erase_of_mem (mem_univ r),

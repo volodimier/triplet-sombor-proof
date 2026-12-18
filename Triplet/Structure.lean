@@ -1,4 +1,8 @@
-import Triplet.Basic
+module
+
+public import Triplet.Basic
+
+@[expose] public section
 
 /-!
 # Structural facts for trees and unicyclic graphs
@@ -16,7 +20,7 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 omit [DecidableEq V] in
 theorem dpos (hc : G.Connected) (hn : 3 ≤ Fintype.card V) (x : V) : 1 ≤ G.degree x := by
-  haveI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  have : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   exact hc.preconnected.degree_pos_of_nontrivial x
 
 /-- If x misses some other vertex, its path to that vertex begins
@@ -50,19 +54,19 @@ theorem degree_sum_uni (he : G.edgeFinset.card = Fintype.card V) :
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem tri_not_bridge {a b c : V} (h : Tri G a b c) : ¬ G.IsBridge s(a, b) := by
   intro hb
-  have hw := (isBridge_iff_adj_and_forall_walk_mem_edges.mp hb).2
+  have hw := isBridge_iff_forall_walk_mem_edges.mp hb
     (.cons h.2.2.symm (.cons h.2.1.symm .nil))
   simp [h.1.ne, h.2.1.ne, h.2.2.ne.symm] at hw
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 theorem tree_noTri (h : G.IsTree) : NoTri G := by
   intro a b c ht
-  exact tri_not_bridge G ht (isAcyclic_iff_forall_adj_isBridge.mp h.IsAcyclic ht.1)
+  exact tri_not_bridge G ht (isAcyclic_iff_forall_adj_isBridge.mp h.isAcyclic ht.1)
 
 private theorem tri_delete_tree (hc : G.Connected) (he : G.edgeFinset.card = Fintype.card V)
     {a b c : V} (h : Tri G a b c) : (G.deleteEdges {s(a, b)}).IsTree := by
   refine isTree_iff_connected_and_card.mpr
-    ⟨hc.connected_delete_edge_of_not_isBridge (tri_not_bridge G h), ?_⟩
+    ⟨hc.preconnected.connected_deleteEdges_of_not_isBridge (tri_not_bridge G h), ?_⟩
   have hm : s(a, b) ∈ G.edgeFinset := by simpa using h.1
   have hd : (G.deleteEdges {s(a, b)}).edgeFinset = G.edgeFinset.erase s(a, b) := by
     ext e

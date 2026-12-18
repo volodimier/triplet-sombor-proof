@@ -1,4 +1,8 @@
-import Triplet.Results
+module
+
+public import Triplet.Results
+
+@[expose] public section
 
 /-!
 # Strict increase of the triplet Sombor index

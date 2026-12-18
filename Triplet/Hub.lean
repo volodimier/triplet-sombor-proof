@@ -1,4 +1,8 @@
-import Triplet.Structure
+module
+
+public import Triplet.Structure
+
+@[expose] public section
 
 /-!
 # A degree bound separating the unicyclic maximizer
@@ -212,7 +216,7 @@ theorem three_terms {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c)
     (f : V → ℝ) (hf : ∀ x, 0 ≤ f x) :
     f a + f b + f c ≤ ∑ v, f v := by
   rw [← sum_erase_add _ _ (mem_univ c)]
-  exact add_le_add_right (add_le_sum (fun x _ => hf x)
+  exact add_le_add_left (add_le_sum (fun x _ => hf x)
     (mem_erase.mpr ⟨hac, mem_univ a⟩) (mem_erase.mpr ⟨hbc, mem_univ b⟩) hab) _
 
 theorem weight_le (hd : ∀ v, 1 ≤ G.degree v)
@@ -385,7 +389,7 @@ theorem hub_lower (hc : G.Connected) (he : G.edgeFinset.card = Fintype.card V)
   · obtain ⟨a, b, c, ht⟩ := ht
     rw [score_of_tri G hc he ht]
     exact Hub.tri_lower G ht v
-  · push_neg at ht
+  · push Not at ht
     rw [score_of_noTri G ht]
     exact single_le_sum (f := center G) (fun x _ => Hub.center_nonneg G x) (mem_univ v)
 

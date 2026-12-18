@@ -1,4 +1,8 @@
-import Triplet.Basic
+module
+
+public import Triplet.Basic
+
+@[expose] public section
 
 /-!
 # Unicyclic graphs
@@ -18,10 +22,9 @@ private theorem delete_cycle_edge_iff (hc : G.Connected)
     {x : V} {p : G.Walk x x} (hp : p.IsCycle) {e : Sym2 V} (he : e ∈ p.edges) :
     (G.deleteEdges {e}).IsAcyclic ↔ G.edgeFinset.card = Fintype.card V := by
   have hn : ¬ G.IsBridge e :=
-    fun h => (isBridge_iff_mem_and_forall_cycle_notMem.mp h).2 p hp he
-  have hc' : (G.deleteEdges {e}).Connected := by
-    induction e using Sym2.ind with
-    | _ a b => exact hc.connected_delete_edge_of_not_isBridge hn
+    fun h => h.notMem_edges_of_isCycle hp he
+  have hc' : (G.deleteEdges {e}).Connected :=
+    hc.preconnected.connected_deleteEdges_of_not_isBridge hn
   have hm : e ∈ G.edgeFinset := mem_edgeFinset.mpr (p.edges_subset_edgeSet he)
   have hd : (G.deleteEdges {e}).edgeFinset = G.edgeFinset.erase e := by
     ext d
@@ -65,7 +68,7 @@ theorem unicyclic_iff (hc : G.Connected) :
   · rintro ⟨_, ⟨x, p, hp, rfl⟩, hu⟩
     obtain ⟨e, he⟩ : ∃ e, e ∈ p.edges := by
       cases p with
-      | nil => exact hp.not_of_nil.elim
+      | nil => exact (Walk.not_isCycle_nil hp).elim
       | cons h q => exact ⟨_, List.mem_cons_self⟩
     apply (delete_cycle_edge_iff G hc hp he).mp
     intro y q hq

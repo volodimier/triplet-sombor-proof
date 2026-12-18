@@ -1,5 +1,9 @@
-import Triplet.Split
-import Triplet.Structure
+module
+
+public import Triplet.Split
+public import Triplet.Structure
+
+@[expose] public section
 
 /-!
 # A single path attached to a prescribed core

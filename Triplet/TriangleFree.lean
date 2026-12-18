@@ -1,5 +1,9 @@
-import Triplet.Basic
-import Triplet.Balance
+module
+
+public import Triplet.Basic
+public import Triplet.Balance
+
+@[expose] public section
 
 /-!
 # Conjecture 2. Maximization on connected triangle-free graphs
@@ -206,7 +210,7 @@ private lemma total_estimate (ht : NoTri G) (hn : 4 ≤ orderV) (hd : ∀ x, 0 <
 private lemma triangleFree_result (hc : G.Connected) (ht : NoTri G) (hn : 4 ≤ orderV) :
     score G ≤ (orderV : ℝ) / 2 * maxPair orderV ∧
     (score G = (orderV : ℝ) / 2 * maxPair orderV ↔ BalancedCompleteBipartite G) := by
-  letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+  let : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   have hd : ∀ x, 0 < G.degree x := fun x => hc.preconnected.degree_pos_of_nontrivial x
   have hw : score G ≤ (∑ x, (G.degree x : ℝ) * f orderV (G.degree x)) / 2 := by
     rw [score_of_noTri G ht, raw, div_eq_mul_inv, Finset.sum_mul]
@@ -255,8 +259,8 @@ theorem triangleFree_max_iso (hc : G.Connected) (ht : NoTri G) (hn : 4 ≤ order
   intro x y
   rw [hG x y]
   by_cases hx : x ∈ A <;> by_cases hy : y ∈ A <;>
-    simp [e, completeBipartiteGraph, hx, hy, Equiv.sumCompl_apply_symm_of_pos,
-      Equiv.sumCompl_apply_symm_of_neg]
+    simp [e, completeBipartiteGraph, hx, hy, Equiv.sumCompl_symm_apply_of_pos,
+      Equiv.sumCompl_symm_apply_of_neg]
 
 /-- The maximum is achieved on every finite vertex type of the given order. -/
 theorem triangleFree_max_exists (hn : 4 ≤ orderV) :
@@ -271,13 +275,14 @@ theorem triangleFree_max_exists (hn : 4 ≤ orderV) :
   let G : SimpleGraph V := {
     Adj := fun x y => (x ∈ A ∧ y ∉ A) ∨ (x ∉ A ∧ y ∈ A)
     symm := by
+      constructor
       intro x y h
       exact h.elim (fun h => Or.inr h.symm) (fun h => Or.inl h.symm)
-    loopless := by intro x; simp }
-  letI : DecidableRel G.Adj := fun x y =>
+    loopless := by constructor; intro x; simp }
+  let : DecidableRel G.Adj := fun x y =>
     inferInstanceAs (Decidable ((x ∈ A ∧ y ∉ A) ∨ (x ∉ A ∧ y ∈ A)))
   have hc : G.Connected := by
-    letI : Nonempty V := ⟨a⟩
+    let : Nonempty V := ⟨a⟩
     constructor
     intro x y
     by_cases hx : x ∈ A <;> by_cases hy : y ∈ A
@@ -323,12 +328,14 @@ theorem triangleFree_max_iso_iff (hc : G.Connected) (ht : NoTri G) (hn : 4 ≤ o
   · intro x hx
     ext y
     rw [G.mem_neighborFinset, ← e.map_rel_iff]
-    cases he : e x <;> cases hf : e y <;>
-      simp [A, he, hf, completeBipartiteGraph] at hx ⊢
+    simp [A, completeBipartiteGraph] at hx ⊢
+    revert hx
+    cases e x <;> cases e y <;> simp
   · intro x hx
     ext y
     rw [G.mem_neighborFinset, ← e.map_rel_iff]
-    cases he : e x <;> cases hf : e y <;>
-      simp [A, he, hf, completeBipartiteGraph] at hx ⊢
+    simp [A, completeBipartiteGraph] at hx ⊢
+    revert hx
+    cases e x <;> cases e y <;> simp
 
 end TSO

@@ -1,4 +1,8 @@
-import Triplet.Imports
+module
+
+public import Triplet.Imports
+
+@[expose] public section
 
 /-!
 # Maximizing the two-degree bound
@@ -52,7 +56,7 @@ private theorem H_lt_left {n x y a : ℝ} (hx : 1 ≤ x) (hy : 1 ≤ y)
     linarith only [mul_nonneg (sub_nonneg.mpr h.le) (sq_nonneg y)]
   exact (mul_le_mul_of_nonneg_right hdiv
     (add_nonneg (f_nonneg (n := n) hx) (f_nonneg hy))).trans_lt
-    (mul_lt_mul_of_pos_left (add_lt_add_right (f_lt hx h ha) _) (by positivity))
+    (mul_lt_mul_of_pos_left (add_lt_add_left (f_lt hx h ha) _) (by positivity))
 
 /-! ## Fixed sum -/
 

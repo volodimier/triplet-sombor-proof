@@ -1,6 +1,7 @@
-Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
 Clean source build (Lean, warnings treated as errors)
   OK  Triplet.Imports
+  OK  Triplet.Spanning
   OK  Triplet.Balance
   OK  Triplet.Basic
   OK  Triplet.Defs
@@ -24,10 +25,10 @@ Clean source build (Lean, warnings treated as errors)
   OK  Triplet.Results
   OK  Triplet.Models
   OK  Triplet.Monotonicity
-  OK  Triplet.Spanning
   OK  Triplet.Corollary
   OK  Triplet
 Compiled all 27 project modules.
+  OK  Solution
 
 Statements and axiom dependencies
 def TSO.tripletIndex : {V : Type} → [Fintype V] → SimpleGraph V → ℝ :=
@@ -137,8 +138,16 @@ TSO.model3 (n d : ℕ) (hd : 3 ≤ d) (hu : d + 3 ≤ n) :
 'TSO.triangleFree_max_iso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.tree_nonpath' depends on axioms: [propext, Classical.choice, Quot.sound]
 'TSO.tree_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.unicyclic_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.conjecture1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.balanced_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.conjecture2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.spider_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.conjecture3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.conjecture3_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TripletSombor.connected_corollary' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Checked 24 axiom lists. Only the allowed standard axioms occur.
+Checked 32 axiom lists. Only the allowed standard axioms occur.
 
 Independent restatement of the claims
 'StatementCheck.index_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -158,7 +167,7 @@ Independent restatement of the claims
 Checked 13 axiom lists. Only the allowed standard axioms occur.
 
 Second kernel pass
-Project modules: 27. Distinct declarations: 659.
+Project modules: 27. Distinct declarations: 651.
 Replaying declarations in a fresh dependency environment...
   OK  TSO.conjecture1
   OK  TSO.conjecture2
@@ -167,5 +176,23 @@ Replaying declarations in a fresh dependency environment...
   OK  TSO.connected_fixed
   OK  TSO.connected_fixed_strict
   OK  TSO.connected_fixed_value
+Kernel replay passed.
+Project modules: 28. Distinct declarations: 693.
+Replaying declarations in a fresh dependency environment...
+  OK  TSO.conjecture1
+  OK  TSO.conjecture2
+  OK  TSO.conjecture3
+  OK  TSO.conjecture3_fixed
+  OK  TSO.connected_fixed
+  OK  TSO.connected_fixed_strict
+  OK  TSO.connected_fixed_value
+  OK  TripletSombor.unicyclic_examples
+  OK  TripletSombor.conjecture1
+  OK  TripletSombor.balanced_example
+  OK  TripletSombor.conjecture2
+  OK  TripletSombor.spider_example
+  OK  TripletSombor.conjecture3
+  OK  TripletSombor.conjecture3_fixed
+  OK  TripletSombor.connected_corollary
 Kernel replay passed.
 VERIFICATION PASSED

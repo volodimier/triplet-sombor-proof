@@ -1,4 +1,8 @@
-import Triplet.Basic
+module
+
+public import Triplet.Basic
+
+@[expose] public section
 
 /-!
 # Counting unordered triples directly
@@ -49,7 +53,7 @@ private lemma centres_card {s : Finset V} (hs : s ∈ connectedTriples G) :
   classical
   obtain ⟨hcard, v, x, y, hx, hy, he⟩ := (mem_connectedTriples G).mp hs
   by_cases ht : s ∈ triangles G
-  · rw [if_pos ht, ← hcard]
+  · rw [ite_eq_left ht, ← hcard]
     suffices centres G s = s by rw [this]
     obtain ⟨a, b, c, ⟨hab, hbc, hca⟩, rfl⟩ := (Finset.mem_filter.mp ht).2
     apply Finset.Subset.antisymm (Finset.filter_subset _ _)
@@ -61,7 +65,7 @@ private lemma centres_card {s : Finset V} (hs : s ∈ connectedTriples G) :
       exact self_mem_centres G hab.symm hbc
     · rw [Finset.pair_comm b _, Finset.insert_comm]
       exact self_mem_centres G hca hbc.symm
-  · rw [if_neg ht]
+  · rw [ite_eq_right ht]
     subst s
     have hxy : x ≠ y := by
       rintro rfl
@@ -120,7 +124,7 @@ private lemma pair_fiber_card (v : V) {s : Finset V} (hs : s ∈ connectedTriple
     ((pairsAt G v).filter (fun p => underlyingTriple v p = s)).card =
       if v ∈ centres G s then 2 else 0 := by
   by_cases hv : v ∈ centres G s
-  · rw [if_pos hv]
+  · rw [ite_eq_left hv]
     obtain ⟨hm, ha⟩ := Finset.mem_filter.mp hv
     have hc : (s.erase v).card = 2 := by
       rw [Finset.card_erase_of_mem hm, ((mem_connectedTriples G).mp hs).1]
@@ -149,7 +153,7 @@ private lemma pair_fiber_card (v : V) {s : Finset V} (hs : s ∈ connectedTriple
         exact ⟨⟨⟨hx, hy⟩, hxy⟩, hs'⟩
       · cases h
         exact ⟨⟨⟨hy, hx⟩, hxy.symm⟩, by rw [underlyingTriple]; simpa [Finset.pair_comm y x] using hs'⟩
-  · rw [if_neg hv, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  · rw [ite_eq_right hv, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     rintro ⟨x, y⟩ hp
     obtain ⟨hpair, rfl⟩ := Finset.mem_filter.mp hp
     obtain ⟨⟨hx, hy⟩, _⟩ := (mem_pairsAt G).mp hpair
@@ -205,10 +209,10 @@ theorem mem_connectedTriples_iff_induce {s : Finset V} :
       · apply SimpleGraph.Adj.reachable
         change G.Adj v w.val
         rwa [hw]
-    letI : Nonempty (↑s : Set V) := ⟨a⟩
+    let : Nonempty (↑s : Set V) := ⟨a⟩
     exact ⟨fun u w => (hreach u).symm.trans (hreach w)⟩
   · intro hc
-    letI : Nontrivial (↑s : Set V) :=
+    let : Nontrivial (↑s : Set V) :=
       Fintype.one_lt_card_iff_nontrivial.mp (by
         change 1 < Fintype.card {x // x ∈ s}
         rw [Fintype.card_coe, hcard]
