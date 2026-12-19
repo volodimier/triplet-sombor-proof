@@ -1,4 +1,6 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Palomar supports structured ORCID records. The generic v0.4 schema
+# accepts only plain names in its author and maintainer lists.
+# https://palomar-registry.org/how-to-submit
 version: v0.4
 
 project:
@@ -14,8 +16,14 @@ project:
     at prescribed maximum degree. The latter minimum also holds for connected
     graphs of the same order and maximum degree. All extremizers are unique
     up to isomorphism in the stated ranges.
-  authors: [volodimier]
-  responsible_maintainers: [volodimier]
+  authors:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
+  responsible_maintainers:
+    - name: Volodymyr Osmuk
+      github: volodimier
+      orcid: "0009-0000-4026-2249"
   license: MIT
 
 classification:
@@ -131,12 +139,11 @@ automation:
         Python verification scripts and compiler feedback. They prepared the
         Lean 4.37 port and the separate Challenge and Solution modules.
   notes: >-
-    The human project author and maintainer, identified by the GitHub handle
-    volodimier, initiated and directed the project, requested independent
-    checks of the statements and extended the scope to the corollary with
-    uniqueness. AI systems generated the mathematical proofs, Lean code and
-    exposition. The tool names identify the systems used. Exact model
-    revisions for every stage were not recorded.
+    Volodymyr Osmuk (volodimier) initiated and directed the project,
+    requested independent checks of the statements and extended the scope
+    to the corollary with uniqueness. AI systems generated the mathematical
+    proofs, Lean code and exposition. The tool names identify the systems used.
+    Exact model revisions for every stage were not recorded.
 
 fidelity:
   divergences: >-

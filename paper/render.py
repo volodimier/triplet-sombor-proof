@@ -15,6 +15,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 
+PROJECT_LEAD = "Volodymyr Osmuk"
+ORCID = "0009-0000-4026-2249"
+
 RELATED_WORK = {
     "DOI 10.22049/cco.2023.28658.1654": "https://doi.org/10.22049/cco.2023.28658.1654",
     "GitHub commit e7df3424": (
@@ -121,8 +124,13 @@ def draw_pages():
         t(564, 35, "REVISED    /    19 DECEMBER 2026", 9, "I", slate, "r")
         line((48, 48), (564, 48), grey, 0.7)
         if i == 1:
-            t(47, 93, title, 32, "B")
-            t(48, 117, section, 12.4, "I", teal)
+            t(47, 88, title, 32, "B")
+            t(48, 111, section, 12.4, "I", teal)
+            t(48, 131, PROJECT_LEAD, 10.5, "B", teal)
+            role = " (Project lead)  ·  "
+            x = 48 + pdfmetrics.stringWidth(PROJECT_LEAD, "B", 10.5)
+            t(x, 131, role, 10.5, "I", slate)
+            t(x + pdfmetrics.stringWidth(role, "I", 10.5), 131, f"ORCID {ORCID}", 10.5, "I", teal)
         else:
             t(48, 71, section, 9.3, "B", orange)
             t(47, 102, title, 24.5, "B")
@@ -169,7 +177,7 @@ def draw_pages():
         graph(x, 330, points, edges, r=7.6, labels=True)
         t(x, 387, result, 15, "B", navy, "c")
         t(x, 402, detail, 9.5, "I", slate, "c")
-    box(48, 626, 516, 103, cream)
+    box(48, 626, 516, 111, cream)
     t(62, 645, "THE ORIGINAL QUESTIONS", 9.1, "B", orange)
     t(
         62,
@@ -182,9 +190,17 @@ def draw_pages():
     t(550, 694, "Earlier work on page 8", 10, "B", teal, "r")
     t(
         62,
-        714,
-        "Separate Lean 4 proofs verify the results. This AI-generated draft has not undergone peer review.",
-        9.5,
+        711,
+        "OpenAI ChatGPT and Codex generated the proofs, Lean formalization and text under Osmuk’s direction.",
+        9.4,
+        "I",
+        slate,
+    )
+    t(
+        62,
+        725,
+        "Lean 4 verified the proofs. This draft has not undergone human peer review.",
+        9.4,
         "I",
         slate,
     )
@@ -372,7 +388,7 @@ def draw_pages():
 # Each TeX page is one text block. Two blocks share the first illustrated page.
 # Rows give the destination page (1-based), top position and bottom limit in points.
 PLACEMENTS = [
-    (1, 138, 260),
+    (1, 146, 260),
     (1, 434, 626),
     (2, 249, 748),
     (3, 251, 682),
@@ -398,6 +414,14 @@ def assemble(canvasdoc, body):
                 f"Text block {src+1} overflows its space on page {dst}. Check note.tex and PLACEMENTS."
             )
         canvasdoc[dst - 1].show_pdf_page(rect, body, src, clip=fitz.Rect(0, 18, 612, bottom + 1))
+    for label, url in [
+        (PROJECT_LEAD, "https://github.com/volodimier"),
+        (f"ORCID {ORCID}", f"https://orcid.org/{ORCID}"),
+    ]:
+        hits = canvasdoc[0].search_for(label)
+        if len(hits) != 1:
+            raise SystemExit(f"Expected one byline link on page 1 for {label!r}.")
+        canvasdoc[0].insert_link({"kind": fitz.LINK_URI, "from": hits[0], "uri": url})
     canvasdoc[0].insert_link(
         {
             "kind": fitz.LINK_URI,
@@ -436,7 +460,8 @@ def assemble(canvasdoc, body):
     canvasdoc.set_metadata(
         {
             "title": "Which network wins? Three conjectures on the triplet Sombor index and a corollary",
-            "author": "ChatGPT",
+            "author": PROJECT_LEAD,
+            "creator": "paper/render.py (pdfLaTeX, ReportLab and PyMuPDF)",
             "subject": "Graph theory • Proposed solutions to Conjectures 1, 2 and 3 of Ding, Zuo and Jahanbani and uniqueness for connected graphs of fixed maximum degree",
         }
     )

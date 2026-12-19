@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+type: software
+title: "Extremal graphs for the triplet Sombor index"
+message: >-
+  Please cite this Lean 4 formalization using the details below and include
+  the commit you used. Volodymyr Osmuk directed the project. OpenAI ChatGPT
+  and Codex generated the mathematical arguments, Lean proofs and exposition.
+authors:
+  - family-names: Osmuk
+    given-names: Volodymyr
+    orcid: "https://orcid.org/0009-0000-4026-2249"
+repository-code: "https://github.com/volodimier/triplet-sombor-proof"
+license: MIT

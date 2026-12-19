@@ -1,5 +1,7 @@
 # The triplet Sombor index in Lean 4
 
+**Volodymyr Osmuk** (Project lead) · [@volodimier](https://github.com/volodimier) · [ORCID 0009-0000-4026-2249](https://orcid.org/0009-0000-4026-2249) · [Citation](CITATION.cff)
+
 Lean 4 verifies the three conjectures and the connected-graph corollary for every allowed order. All equality cases are unique up to relabelling.
 
 **The corollary.** Fix the number of vertices n and the maximum degree d, with 3 ≤ d ≤ n−3. Among all connected simple graphs in this class, the unique minimizer is a tree with d−1 short leaves and one arm of length n−d. Every graph in the class that contains a cycle has strictly larger index.
@@ -16,7 +18,7 @@ The eight `sorry` placeholders in that file mark the questions for [Palomar](htt
 
 [comparator.json](comparator.json) lists the claims and permitted axioms. [formalization.yaml](formalization.yaml) maps each claim to the published source and records prior work, authorship, automation and review. All submission files use the default paths at the repository root. [Local check results](artifacts/Palomar-Checks.txt) are included for reproducibility. Only Palomar can issue a registry entry.
 
-The repository uses the [MIT license](LICENSE). The maintainer `volodimier` initiated and directed this project. ChatGPT and Codex generated the mathematical arguments, Lean code, checks and illustrated paper. No independent human peer review has taken place.
+The repository uses the [MIT license](LICENSE). Volodymyr Osmuk initiated and directed this project. ChatGPT and Codex generated the mathematical arguments, Lean code, checks and illustrated paper. No independent human peer review has taken place.
 
 ## Earlier proofs and Lean verification
 
@@ -117,4 +119,4 @@ lake comparator --paranoid
 - [Palomar-Checks.txt](artifacts/Palomar-Checks.txt) records the local metadata, source, import, Comparator and external proof checks. This host could not start Comparator's nested sandbox. The local run used an outer bubblewrap sandbox with socket creation blocked and compared separately generated exports. Lean’s kernel and all five bundled external checkers accepted the same proof export. Palomar runs its own checks on the submitted Git commit.
 - The separate Lake run produced the [build](lake-build.log), [axiom audit](lake-audit.log), [statement comparison](lake-statements.log) and [kernel replay](lake-replay.log) logs.
 
-[SHA256SUMS](SHA256SUMS) lists the distributed files and their checksums. On Linux, run `sha256sum -c SHA256SUMS` inside the project directory to check the contents. The ZIP contains its own checksum list for the files inside it.
+The local verification reports predate the ORCID update. The Lean files are unchanged. [SHA256SUMS](SHA256SUMS) lists the distributed files and their checksums. On Linux, run `sha256sum -c SHA256SUMS` inside the project directory to check the contents. The ZIP contains its own checksum list for the files inside it.
