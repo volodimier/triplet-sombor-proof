@@ -5,7 +5,7 @@ Edit [note.tex](note.tex) for the proofs, equations and references. Edit
 The renderer compiles the TeX in a temporary directory, then places nine
 text blocks on eight pages. The first two blocks share page 1. If a block
 outgrows its space, adjust the text or its entry in `PLACEMENTS`.
-The four link labels on page 8 must match the keys in `RELATED_WORK`.
+The five link labels on page 8 must match the keys in `RELATED_WORK`.
 
 ## Prerequisites
 

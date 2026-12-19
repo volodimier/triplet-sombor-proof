@@ -16,6 +16,7 @@ from reportlab.pdfgen import canvas
 
 
 RELATED_WORK = {
+    "DOI 10.22049/cco.2023.28658.1654": "https://doi.org/10.22049/cco.2023.28658.1654",
     "GitHub commit e7df3424": (
         "https://github.com/dwan-ith/math-conjectures/blob/"
         "e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/triplet-proof.md"
@@ -117,7 +118,7 @@ def draw_pages():
         for x, y, c in [(50, 34, teal), (59, 28, orange), (68, 34, teal)]:
             node(x, y, c, 2.7)
         t(79, 35, "GRAPH THEORY    /    TRIPLET SOMBOR INDEX", 9, "B", teal)
-        t(564, 35, "REVISED    /    18 DECEMBER 2026", 9, "I", slate, "r")
+        t(564, 35, "REVISED    /    19 DECEMBER 2026", 9, "I", slate, "r")
         line((48, 48), (564, 48), grey, 0.7)
         if i == 1:
             t(47, 93, title, 32, "B")

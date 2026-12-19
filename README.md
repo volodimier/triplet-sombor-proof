@@ -20,7 +20,13 @@ The repository uses the [MIT license](LICENSE). The maintainer `volodimier` init
 
 ## Earlier proofs and Lean verification
 
-To the best of our knowledge, this is the first complete Lean 4 formalization of all three conjectures of Ding, Zuo and Jahanbani, including their equality cases and the connected-graph consequence of Conjecture 3.
+**An earlier result for trees.** Meiling You and Hanyuan Deng proved the fixed-maximum-degree part of Conjecture 3, including uniqueness, in [*On higher-order Sombor index*](https://doi.org/10.22049/cco.2023.28658.1654), *Communications in Combinatorics and Optimization* **9** (3), 579–594 (2024), first published online on 10 September 2023. Their [Corollary 3, p. 589](https://comb-opt.azaruniv.ac.ir/article_14623_f60f8a2ae984bcb21f7626feb8c776a2.pdf#page=11) gives the same tree as `TSO.conjecture3_fixed`. For 3 ≤ d ≤ n−3 it has d−1 arms of length one and one arm of length n−d.
+
+The two indices agree on trees. In [equation (4), p. 580](https://comb-opt.azaruniv.ac.ir/article_14623_f60f8a2ae984bcb21f7626feb8c776a2.pdf#page=2), take paths of length two. Every connected triple in a tree gives exactly one such path, and both sums use the original vertex degrees. A triangle gives three such paths but only one triplet. Our connected-graph corollary uses a separate spanning-tree argument.
+
+Their results also imply the minimum among nonpath trees for n ≥ 6. While there are more than three leaves, choose a branching vertex farthest from a fixed leaf. At least two of its outward branches are paths to leaves. Detach the shorter of two such paths and attach it to the far end of the other. This removes one leaf and strictly lowers the score by their Lemma 2. A tree with three leaves has exactly one branching vertex, of degree three. Their Theorem 4 then gives the unique arm lengths 1, 1 and n−3. This deduction is separate from the explicit statement of their Corollary 3.
+
+**Scope of the Lean contribution.** To the best of our knowledge, this is the first complete Lean 4 formalization of all three conjectures of Ding, Zuo and Jahanbani, including their equality cases and the connected-graph consequence of Conjecture 3.
 
 This assessment is limited to the combined formalization and the public work we could locate as of 18 December 2026. Earlier manuscripts cover all three conjectures. Two projects already give Lean 4 proofs of Conjecture 2.
 

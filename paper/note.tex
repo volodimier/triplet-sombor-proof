@@ -191,29 +191,34 @@ The bracket is positive since $f(x)+f(y)>0$. Write $p+q=\sqrt{3(1+t^2)}\,h$, whe
 \]
 Equality forces $G=T$ in the first step and $T\cong F_{n,D}$ in the second. Conversely, $F_{n,D}$ itself has the required order and maximum degree and attains the bound.\fin
 \newpage
-\beginpage{12}{16.3}
-To the best of our knowledge, this is the first complete Lean 4 formalization of all three conjectures of Ding, Zuo and Jahanbani, including their equality cases and the connected-graph consequence of Conjecture 3.
-
-This assessment is limited to the combined formalization and the public work we could locate as of 18 December 2026. Earlier manuscripts cover all three conjectures. Two projects already give Lean 4 proofs of Conjecture 2.
+\beginpage{11.8}{15.5}
+Earlier manuscripts cover all three conjectures. Our search through 18 December 2026 found no earlier Lean~4 formalization combining all three, their equality cases and the connected-graph corollary. Priority for that combination remains uncertain.
 
 \newcommand{\work}[3]{%
-  \par\vspace{14bp}{\color[HTML]{D4E2E5}\hrule height 0.7bp}\vspace{4bp}
+  \par\vspace{10bp}{\color[HTML]{D4E2E5}\hrule height 0.7bp}\vspace{4bp}
   \par{\sffamily\bfseries #1}\enspace{\small\color{muted}#2}\hfill
   {\sffamily\bfseries\small\color{sea}#3}\par}
+\work{Meiling You and Hanyuan Deng}{2024}{DOI 10.22049/cco.2023.28658.1654}
+\emph{On higher-order Sombor index}, Commun. Combin. Optim. 9(3), 579--594
+
+Their second-order index equals $\Sg$ on trees. Each connected triple forms one path of length two with the same degrees in both sums (eq.~(4), p.~580). Corollary~3 (p.~589) gives the minimum and uniqueness for trees of prescribed maximum degree on page~5 here.
+
+We can also deduce the nonpath case. While more than three leaves remain, choose a branch point farthest from a fixed leaf. Its outward branches are paths. Joining two by Lemma~2 removes one leaf and strictly lowers the score. With three leaves there is a single branch point of degree three, so Theorem~4 gives the unique arm lengths $1,1,n-3$.
+
 \work{dwan-ith}{7 December 2026}{GitHub commit e7df3424}
 \emph{Proof of Ding--Zuo--Jahanbani Conjecture 3}
 
-The author joins pendant paths to reduce the tree to a spider, then compares its arm lengths. The argument gives uniqueness for both parts of Conjecture 3. The accompanying Lean file verifies five local inequalities used in the proof.
+Joining pendant paths and comparing arm lengths gives both tree results with uniqueness. The Lean file verifies five local inequalities.
 
 \work{Pengcheng Zhou}{11 December 2026}{DOI 10.5281/zenodo.25088742}
 \emph{The Mantel-Tur\'an Problem for the Triplet Sombor Index: Resolution and Lean 4 Formalization of a Conjecture of Ding, Zuo, and Jahanbani}
 
-Zhou proves and formalizes a stronger form of Conjecture 2. The balanced complete bipartite graph is the unique maximizer among all triangle-free graphs on at least three vertices, including disconnected graphs. The first release was v1.0.0. We cite v1.0.1 of 16 December 2026.
+Zhou proves Conjecture~2 in Lean~4 with uniqueness for all triangle-free graphs on at least three vertices, including disconnected graphs. We cite v1.0.1 of 16 December 2026.
 
 \work{devvv1337}{12 December 2026}{GitHub commit 24945de3}
 \emph{Extremal triplet Sombor indices of trees and unicyclic graphs}
 
-Proposition 1 identifies the minimum, second minimum and maximum for connected graphs with one cycle. Proposition 2 treats both tree problems. These written proofs of Conjectures 1 and 3 include all equality cases.
+Propositions~1 and~2 prove Conjectures~1 and~3, including the runner-up among connected graphs with one cycle and all equality cases.
 
 \work{Zachary J. Lewis}{16 December 2026, 19:39:06 UTC}{Release v2026.12.16}
 \emph{Three conjectures on the triplet Sombor index}

@@ -41,6 +41,18 @@ sources:
     location: "MATCH 97 (2027), 1263–1280, Definition 1"
     relationship: background
     note: The original index counts each unordered connected triple once, even a triangle.
+  - title: On higher-order Sombor index
+    authors: [Meiling You, Hanyuan Deng]
+    id: https://doi.org/10.22049/cco.2023.28658.1654
+    type: paper
+    location: "Commun. Combin. Optim. 9 (3) (2024), 579–594, Eq. (4) and Corollary 3, pp. 580 and 589"
+    relationship: independently-proves
+    note: >-
+      On trees each connected triple gives one path of length two, with the
+      same full-graph degrees in both indices. Corollary 3 gives the minimum
+      and uniqueness in the fixed-maximum-degree part of Conjecture 3.
+      The nonpath case also follows by using Lemma 2 to reduce to three
+      leaves and then applying Theorem 4. We give independent Lean proofs.
   - title: Proof of Ding–Zuo–Jahanbani Conjecture 3
     authors: [dwan-ith]
     id: https://github.com/dwan-ith/math-conjectures/blob/e7df3424a6548043a0136d3ed0c658c7bed5db36/ding-zuo-jahanbani-3/triplet-proof.md
@@ -144,10 +156,10 @@ review:
     AI agents compared the graph definitions, vertex counts, degree ranges and
     equality cases with the published questions. StatementCheck.lean gives
     additional checks with alternative definitions. No independent human peer
-    review has taken place. We identified the four earlier projects after
-    developing our proofs. The public search as of 18 December 2026 found no
-    earlier complete Lean treatment of all three together. Priority remains
-    uncertain.
+    review has taken place. We identified the four earlier projects and the
+    overlap with You and Deng after developing our proofs. The public search
+    as of 18 December 2026 found no earlier complete Lean treatment of all
+    three together. Priority remains uncertain.
 
 alignment:
   namespace: TripletSombor
